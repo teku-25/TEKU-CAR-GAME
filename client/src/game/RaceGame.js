@@ -7,15 +7,28 @@ const DRIVERS = ['Teku', 'Sefa', 'Jano', 'Israel', 'Kenesa', 'Belay', 'Yenu', 'I
 const DIFFICULTIES = {
   beginner: 0.92,
   easy: 0.96,
-  normal: 1,
-  hard: 1.04,
-  expert: 1.08,
-  champion: 1.12,
-  legend: 1.16,
+  normal: 1.08,
+  hard: 1.15,
+  expert: 1.22,
+  champion: 1.3,
+  legend: 1.38,
 }
 
 function makeTrackPath(track) {
   const points = []
+  if (track.shape === 'straight') {
+    const length = track.straightLength
+    for (let index = 0; index <= TRACK_SAMPLES; index += 1) {
+      const distance = (index / TRACK_SAMPLES) * length
+      points.push({
+        point: new THREE.Vector3(-length / 2 + distance, 0.12, 0),
+        tangent: new THREE.Vector3(1, 0, 0),
+        length: distance,
+      })
+    }
+    return { points, length, closed: false }
+  }
+
   if (track.shape === 'stadium') {
     const straightLength = track.straightLength
     const turnRadius = track.turnRadius
@@ -55,7 +68,7 @@ function makeTrackPath(track) {
       })
     }
 
-    return { points, length }
+    return { points, length, closed: true }
   }
 
   let length = 0
@@ -69,11 +82,13 @@ function makeTrackPath(track) {
     points.push({ point, tangent, length })
   }
 
-  return { points, length }
+  return { points, length, closed: true }
 }
 
 function pointOnTrack(path, distance, lane = 0) {
-  const wrapped = ((distance % path.length) + path.length) % path.length
+  const wrapped = path.closed
+    ? ((distance % path.length) + path.length) % path.length
+    : THREE.MathUtils.clamp(distance, 0, path.length)
   let low = 0
   let high = path.points.length - 1
 
@@ -89,6 +104,8 @@ function pointOnTrack(path, distance, lane = 0) {
   const amount = THREE.MathUtils.clamp((wrapped - start.length) / span, 0, 1)
   const center = start.point.clone().lerp(end.point, amount)
   const tangent = start.tangent.clone().lerp(end.tangent, amount).normalize()
+  if (!path.closed && distance < 0) center.addScaledVector(path.points[0].tangent, distance)
+  if (!path.closed && distance > path.length) center.addScaledVector(path.points.at(-1).tangent, distance - path.length)
   const side = new THREE.Vector3(tangent.z, 0, -tangent.x)
 
   return {
@@ -350,6 +367,7 @@ export function createRaceGame({
   view.append(renderer.domElement)
 
   const scene = new THREE.Scene()
+  const isStraightCourse = track.shape === 'straight'
   const weatherPalette = {
     clear: { sky: track.skyColor, fog: track.skyColor, fogNear: 150, fogFar: 410, ambient: 2.1, sunlight: '#fff2d6', sunIntensity: 3.3 },
     rain: { sky: '#52666a', fog: '#66787b', fogNear: 75, fogFar: 270, ambient: 1.45, sunlight: '#c4d2d3', sunIntensity: 1.35 },
@@ -357,28 +375,28 @@ export function createRaceGame({
     night: { sky: '#101a2d', fog: '#1b2938', fogNear: 100, fogFar: 310, ambient: 0.8, sunlight: '#9cb8ff', sunIntensity: 1.15 },
   }[weather.id]
   scene.background = new THREE.Color(weatherPalette.sky)
-  const visibility = track.straightLength ? 2000 : weatherPalette.fogFar
+  const visibility = isStraightCourse ? track.straightLength : weatherPalette.fogFar
   scene.fog = new THREE.Fog(weatherPalette.fog, weatherPalette.fogNear, visibility)
 
-  const cameraFar = track.straightLength ? 2500 : 850
+  const cameraFar = isStraightCourse ? track.straightLength + 500 : 850
   const camera = new THREE.PerspectiveCamera(61, view.clientWidth / view.clientHeight, 0.1, cameraFar)
   const hemisphere = new THREE.HemisphereLight(weather.id === 'night' ? '#6d82b3' : '#e4f0e2', '#364037', weatherPalette.ambient)
   scene.add(hemisphere)
 
   const sunlight = new THREE.DirectionalLight(weatherPalette.sunlight, weatherPalette.sunIntensity)
   sunlight.position.set(-80, 120, 45)
-  sunlight.castShadow = true
+  sunlight.castShadow = !isStraightCourse
   sunlight.shadow.mapSize.set(1024, 1024)
-  const shadowWidth = track.straightLength ? track.straightLength / 2 + track.turnRadius + 100 : 150
-  const shadowDepth = track.straightLength ? track.turnRadius + 100 : 150
+  const shadowWidth = track.straightLength ? track.straightLength / 2 + (track.turnRadius || 0) + 100 : 150
+  const shadowDepth = track.straightLength ? (track.turnRadius || 0) + 100 : 150
   sunlight.shadow.camera.left = -shadowWidth
   sunlight.shadow.camera.right = shadowWidth
   sunlight.shadow.camera.top = shadowDepth
   sunlight.shadow.camera.bottom = -shadowDepth
   scene.add(sunlight)
 
-  const groundWidth = track.straightLength ? track.straightLength + track.turnRadius * 2 + 400 : 1100
-  const groundDepth = track.straightLength ? track.turnRadius * 2 + 400 : 900
+  const groundWidth = track.straightLength ? track.straightLength + (track.turnRadius || 0) * 2 + 400 : 1100
+  const groundDepth = track.shape === 'straight' ? 900 : track.straightLength ? track.turnRadius * 2 + 400 : 900
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(groundWidth, groundDepth),
     new THREE.MeshStandardMaterial({ color: track.groundColor, roughness: 1 }),
@@ -526,6 +544,13 @@ export function createRaceGame({
   startLine.position.copy(startFrame.position).setY(0.18)
   startLine.rotation.y = startFrame.heading
   scene.add(startLine)
+  if (!path.closed) {
+    const finishLine = startLine.clone(true)
+    const finishFrame = pointOnTrack(path, path.length)
+    finishLine.position.copy(finishFrame.position).setY(0.18)
+    finishLine.rotation.y = finishFrame.heading
+    scene.add(finishLine)
+  }
 
   const selectedCar = getRaceCar(carId)
   const playerPerformance = performanceFor(selectedCar, engineLevel, handlingSetting)
@@ -571,6 +596,7 @@ export function createRaceGame({
   const remoteCars = new Map()
 
   function wrappedTrackGap(firstDistance, secondDistance) {
+    if (!path.closed) return secondDistance - firstDistance
     const wrapped = (secondDistance - firstDistance + path.length / 2) % path.length
     return ((wrapped + path.length) % path.length) - path.length / 2
   }
@@ -726,7 +752,7 @@ export function createRaceGame({
       if (index === 0) mapContext.moveTo(sample.point.x, sample.point.z)
       else mapContext.lineTo(sample.point.x, sample.point.z)
     })
-    mapContext.closePath()
+    if (path.closed) mapContext.closePath()
     mapContext.strokeStyle = '#64716a'
     mapContext.lineWidth = Math.max(track.width, 7 / mapScale)
     mapContext.lineJoin = 'round'
@@ -737,7 +763,7 @@ export function createRaceGame({
       if (index === 0) mapContext.moveTo(sample.point.x, sample.point.z)
       else mapContext.lineTo(sample.point.x, sample.point.z)
     })
-    mapContext.closePath()
+    if (path.closed) mapContext.closePath()
     mapContext.strokeStyle = '#a4ff43'
     mapContext.lineWidth = 1 / mapScale
     mapContext.setLineDash([6 / mapScale, 9 / mapScale])
@@ -970,7 +996,7 @@ export function createRaceGame({
     }
 
     for (const car of aiCars) {
-      const paceRamp = 0.72 + Math.min(race.elapsed / 16, 1) * 0.28
+      const paceRamp = 0.88 + Math.min(race.elapsed / 12, 1) * 0.12
       const targetSpeed = car.pace * (weather.id === 'rain' ? 0.9 : 1)
         * paceRamp * (0.97 + Math.sin(race.elapsed * 0.22 + car.distance) * 0.035)
       car.speed = THREE.MathUtils.damp(car.speed, targetSpeed, 0.65, delta)
