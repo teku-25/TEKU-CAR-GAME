@@ -45,10 +45,10 @@ export const TRACKS = [
   },
   {
     id: 'horizon-highway',
-    name: 'HORIZON STRAIGHT · 10.5 KM',
+    name: 'HORIZON STRAIGHT · 5 KM',
     environment: 'circuit',
     shape: 'straight',
-    straightLength: 10500,
+    straightLength: 5000,
     width: 28,
     laps: 1,
     groundColor: '#465748',

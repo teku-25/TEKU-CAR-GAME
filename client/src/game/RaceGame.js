@@ -13,6 +13,15 @@ const DIFFICULTIES = {
   champion: 1.3,
   legend: 1.38,
 }
+const REQUIRED_PICKUPS = {
+  beginner: 0,
+  easy: 2,
+  normal: 5,
+  hard: 7,
+  expert: 8,
+  champion: 9,
+  legend: 10,
+}
 
 function makeTrackPath(track) {
   const points = []
@@ -564,6 +573,7 @@ export function createRaceGame({
     energy: 100,
     nitro: 100,
     coins: 0,
+    pickupsCollected: 0,
     controlLoss: 0,
     performance: playerPerformance,
   }
@@ -587,7 +597,7 @@ export function createRaceGame({
       lane,
       homeLane: lane,
       targetLane: lane,
-      speed: 0,
+      speed: pace * 0.88,
       pace,
     }
     scene.add(mesh)
@@ -646,7 +656,7 @@ export function createRaceGame({
     }
   }
 
-  const pickups = [0.11, 0.23, 0.35, 0.47, 0.59, 0.71, 0.83, 0.95].map((fraction, index) => {
+  const pickups = [0.08, 0.17, 0.26, 0.35, 0.44, 0.53, 0.62, 0.71, 0.8, 0.89].map((fraction, index) => {
     const mesh = new THREE.Mesh(
       new THREE.OctahedronGeometry(1.1, 0),
       new THREE.MeshStandardMaterial({ color: index % 2 ? '#f5c84b' : '#a7ff43', emissive: index % 2 ? '#775110' : '#356411', emissiveIntensity: 0.75, roughness: 0.25, metalness: 0.25 }),
@@ -822,10 +832,11 @@ export function createRaceGame({
     let desired
 
     if (race.camera === 'top') {
-      desired = new THREE.Vector3(0, 175, 0)
+      const topTarget = player.mesh.position.clone()
+      desired = topTarget.clone().add(new THREE.Vector3(0, 175, 0))
       camera.position.lerp(desired, 1 - Math.exp(-delta * 1.8))
       camera.up.set(0, 0, -1)
-      camera.lookAt(0, 0, 0)
+      camera.lookAt(topTarget)
       return
     }
 
@@ -849,9 +860,16 @@ export function createRaceGame({
 
   function showFinish() {
     race.state = 'finished'
-    const place = isOnline
+    const actualPlace = isOnline
       ? race.currentPlace
       : 1 + aiCars.filter((car) => car.distance > player.distance).length
+    const pickupRequirement = REQUIRED_PICKUPS[difficulty] ?? REQUIRED_PICKUPS.normal
+    const totalPickups = pickups.length * track.laps
+    const missedPickups = Math.max(0, totalPickups - player.pickupsCollected)
+    const pickupPlace = difficulty === 'legend'
+      ? missedPickups + 1
+      : player.pickupsCollected < pickupRequirement ? 2 : 1
+    const place = isOnline ? actualPlace : Math.min(13, Math.max(actualPlace, pickupPlace))
     const totalDrivers = isOnline ? Math.max(race.networkState?.results?.length || 2, 2) : 13
     const summary = place === 1
       ? 'A brilliant drive. You took the top step.'
@@ -970,7 +988,7 @@ export function createRaceGame({
     if (race.state !== 'running') return
 
     race.elapsed += delta
-    const steeringInput = (controls.right ? 1 : 0) - (controls.left ? 1 : 0)
+    const steeringInput = (controls.left ? 1 : 0) - (controls.right ? 1 : 0)
     const steering = steeringInput + player.controlLoss * Math.sin(race.elapsed * 16) * 0.65
     const throttle = controls.accelerate ? 1 : 0
     const braking = controls.brake ? 1 : 0
@@ -1010,6 +1028,7 @@ export function createRaceGame({
       pickup.mesh.position.y = 1.6 + Math.sin(race.elapsed * 3 + pickup.distance) * 0.25
       if (player.distance >= pickup.distance + path.length * (pickup.collectedAt + 1) && player.distance < pickup.distance + path.length * (pickup.collectedAt + 1) + 3.3 && Math.abs(player.lane - pickup.lane) < 3.5) {
         pickup.collectedAt += 1
+        player.pickupsCollected += 1
         player.nitro = 100
         player.energy = Math.min(100, player.energy + 30)
         player.coins += 10
@@ -1144,8 +1163,8 @@ export function createRaceGame({
   screen.addEventListener('click', (event) => {
     const button = event.target.closest('button')
     if (!button) return
-    if (button.dataset.control === 'left') player.lateralSpeed -= 6.5
-    if (button.dataset.control === 'right') player.lateralSpeed += 6.5
+    if (button.dataset.control === 'left') player.lateralSpeed += 6.5
+    if (button.dataset.control === 'right') player.lateralSpeed -= 6.5
     if (button.matches('.pause-button')) togglePause()
     if (button.matches('.resume-button')) togglePause(false)
     if (button.matches('.exit-button')) screen.querySelector('.exit-overlay').hidden = false
