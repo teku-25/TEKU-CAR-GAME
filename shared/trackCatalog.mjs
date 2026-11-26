@@ -43,6 +43,18 @@ export const TRACKS = [
     groundColor: '#455649',
     skyColor: '#95a7aa',
   },
+  {
+    id: 'horizon-highway',
+    name: 'HORIZON HIGHWAY · 10.5 KM',
+    environment: 'circuit',
+    shape: 'stadium',
+    straightLength: 4000,
+    turnRadius: 400,
+    width: 28,
+    laps: 1,
+    groundColor: '#465748',
+    skyColor: '#9faeaa',
+  },
 ]
 
 export const WEATHER = [
@@ -69,6 +81,8 @@ export function getWeather(id) {
 }
 
 export function measureTrackLength(track, samples = 720) {
+  if (track.shape === 'stadium') return track.straightLength * 2 + Math.PI * track.turnRadius * 2
+
   let length = 0
   let previousX
   let previousZ
