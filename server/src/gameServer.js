@@ -6,7 +6,7 @@ import { findTrack, findWeather, getTrack, measureTrackLength } from '../../shar
 
 const MAX_PLAYERS = 8
 const RACE_LAPS = 3
-const PICKUP_MARKERS = [0.19, 0.41, 0.66, 0.86]
+const PICKUP_MARKERS = [0.11, 0.23, 0.35, 0.47, 0.59, 0.71, 0.83, 0.95]
 const DEFAULT_TRACK = getTrack('teku-grand-circuit')
 const DEFAULT_WEATHER = 'clear'
 const ALLOWED_COLORS = new Set(['#a7ff43', '#e8443d', '#2487d8', '#eeeeea'])

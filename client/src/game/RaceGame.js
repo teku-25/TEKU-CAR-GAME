@@ -646,7 +646,7 @@ export function createRaceGame({
     }
   }
 
-  const pickups = [0.19, 0.41, 0.66, 0.86].map((fraction, index) => {
+  const pickups = [0.11, 0.23, 0.35, 0.47, 0.59, 0.71, 0.83, 0.95].map((fraction, index) => {
     const mesh = new THREE.Mesh(
       new THREE.OctahedronGeometry(1.1, 0),
       new THREE.MeshStandardMaterial({ color: index % 2 ? '#f5c84b' : '#a7ff43', emissive: index % 2 ? '#775110' : '#356411', emissiveIntensity: 0.75, roughness: 0.25, metalness: 0.25 }),
