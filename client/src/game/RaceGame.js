@@ -932,6 +932,7 @@ export function createRaceGame({
       if (race.countdown <= 0) {
         race.state = 'running'
         race.elapsed = 0
+        Object.keys(controls).forEach((control) => { controls[control] = false })
         showMessage('GO! GOOD LUCK, ' + playerName.toUpperCase())
         window.setTimeout(() => {
           if (!race.disposed) screen.querySelector('.race-countdown').textContent = ''
