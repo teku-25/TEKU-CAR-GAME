@@ -2240,6 +2240,15 @@ a:focus-visible {
   color: var(--green);
 }
 
+.energy-pickup-count {
+  margin-left: 5px;
+  color: #d3ddd4;
+  font-size: 0.85em;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
 .energy-track,
 .nitro-track {
   height: 5px;

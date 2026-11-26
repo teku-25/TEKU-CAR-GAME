@@ -303,7 +303,7 @@ export function createRaceGame({
     </div>
 
     <div class="race-bottom-hud">
-      <div class="race-energy"><div><span>ENERGY</span><b id="race-energy-label">100%</b></div><div class="energy-track"><span id="race-energy-bar"></span></div></div>
+      <div class="race-energy"><div><span>ENERGY <small class="energy-pickup-count">CELLS <b id="race-pickup-count">0/10</b></small></span><b id="race-energy-label">100%</b></div><div class="energy-track"><span id="race-energy-bar"></span></div></div>
       <div class="race-speed"><strong id="race-speed">000</strong><span>KM/H</span></div>
       <div class="race-nitro"><div><span>NITRO</span><b id="race-nitro-label">READY</b></div><div class="nitro-track"><span id="race-nitro-bar"></span></div><button class="nitro-button" type="button">NITRO · SPACE</button></div>
     </div>
@@ -808,6 +808,7 @@ export function createRaceGame({
     byId('race-speed').textContent = String(Math.round(player.speed * 5.1)).padStart(3, '0')
     byId('race-energy-label').textContent = `${Math.round(player.energy)}%`
     byId('race-energy-bar').style.width = `${player.energy}%`
+    byId('race-pickup-count').textContent = `${player.pickupsCollected}/${pickups.length * track.laps}`
     byId('race-nitro-label').textContent = player.nitro > 0 ? `${Math.round(player.nitro)}%` : 'EMPTY'
     byId('race-nitro-bar').style.width = `${player.nitro}%`
   }
@@ -833,7 +834,8 @@ export function createRaceGame({
 
     if (race.camera === 'top') {
       const topTarget = player.mesh.position.clone()
-      desired = topTarget.clone().add(new THREE.Vector3(0, 175, 0))
+      const topHeight = THREE.MathUtils.clamp(view.clientWidth * 0.23, 75, 130)
+      desired = topTarget.clone().add(new THREE.Vector3(0, topHeight, 0))
       camera.position.lerp(desired, 1 - Math.exp(-delta * 1.8))
       camera.up.set(0, 0, -1)
       camera.lookAt(topTarget)
@@ -866,12 +868,15 @@ export function createRaceGame({
     const pickupRequirement = REQUIRED_PICKUPS[difficulty] ?? REQUIRED_PICKUPS.normal
     const totalPickups = pickups.length * track.laps
     const missedPickups = Math.max(0, totalPickups - player.pickupsCollected)
+    const pickupShortfall = Math.max(0, pickupRequirement - player.pickupsCollected)
     const pickupPlace = difficulty === 'legend'
       ? missedPickups + 1
       : player.pickupsCollected < pickupRequirement ? 2 : 1
     const place = isOnline ? actualPlace : Math.min(13, Math.max(actualPlace, pickupPlace))
     const totalDrivers = isOnline ? Math.max(race.networkState?.results?.length || 2, 2) : 13
-    const summary = place === 1
+    const summary = !isOnline && pickupShortfall > 0
+      ? `Collected ${player.pickupsCollected}/${totalPickups} energy cells. ${difficulty} requires ${pickupRequirement} to win.`
+      : place === 1
       ? 'A brilliant drive. You took the top step.'
       : `You crossed the line in P${place}. There is always another race.`
     screen.querySelector('.finish-summary').textContent = summary
@@ -880,6 +885,7 @@ export function createRaceGame({
       <div><span>RACE TIME</span><b>${formatTime(race.elapsed)}</b></div>
       <div><span>LAPS</span><b>${track.laps} / ${track.laps}</b></div>
       <div><span>COINS</span><b>+${player.coins}</b></div>
+      <div><span>ENERGY CELLS</span><b>${player.pickupsCollected} <small>/ ${totalPickups}</small></b></div>
     `
     screen.querySelector('.finish-overlay').hidden = false
     screen.querySelector('.race-instructions').hidden = true
