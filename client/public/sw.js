@@ -1,4 +1,4 @@
-const CACHE_NAME = 'teku-racing-shell-v2'
+const CACHE_NAME = 'teku-racing-shell-v3'
 const appBase = new URL('./', self.registration.scope)
 const appPath = (path) => new URL(path, appBase).pathname
 const indexPath = appPath('index.html')
