@@ -1,0 +1,22 @@
+{
+  "name": "teku-racing-championship",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "socket.io-client": "^4.8.4",
+    "three": "^0.187.0"
+  }
+}
