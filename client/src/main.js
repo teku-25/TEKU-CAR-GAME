@@ -1663,7 +1663,9 @@ installAppButton.addEventListener('click', async () => {
 })
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch((error) => {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, {
+    scope: import.meta.env.BASE_URL,
+  }).catch((error) => {
     console.error('Unable to register the offline app shell:', error)
   })
 }

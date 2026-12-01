@@ -68,6 +68,8 @@ The production build includes a PWA manifest and service worker. Deploy the site
 
 The service worker caches the app shell and production assets after they are requested. API and Socket.IO requests are intentionally never cached. The game can load its cached app shell offline after the first visit, but online multiplayer, authentication, and Supabase-backed features still require a network.
 
+Pushing to `main` runs the GitHub Pages workflow and publishes the solo-playable website at `https://teku-25.github.io/TEKU-CAR-GAME/`. GitHub Pages hosts the frontend only; online multiplayer still needs the Node race server deployed separately.
+
 ## 4. Build and tests
 
 Build the production website:
