@@ -86,9 +86,9 @@ npm.cmd run test:server
 
 ## Current feature status
 
-- Implemented: responsive homepage, four Three.js tracks (circuit, city, desert, mountain), clear/rain/sunset/night visuals with rain-adjusted grip, solo races against 12 AI drivers, difficulty settings, race controls/cameras/pickups/results, ten-car garage and tuning, Socket.IO private/public rooms for up to eight players matched by track and weather, readiness and reconnect grace period, server-simulated multiplayer movement, Supabase auth/profile/history/leaderboard groundwork, server-protected admin endpoints, tournament enrollment and single-elimination brackets with verified in-game two-player matches, and the production PWA shell.
+- Implemented: responsive homepage, four Three.js tracks (circuit, city, desert, mountain), clear/rain/sunset/night visuals with rain-adjusted grip, solo races against 12 AI drivers, difficulty settings, race controls/cameras/pickups/results, ten-car garage and tuning, Socket.IO private/public rooms for up to eight players matched by track and weather, readiness and reconnect grace period, server-simulated multiplayer movement, Supabase auth/profile/history/leaderboard groundwork, server-protected admin endpoints, tournament enrollment and single-elimination brackets with verified in-game two-player matches, and the production PWA shell. The solo-playable site is published on GitHub Pages.
 - Requires your setup: Supabase credentials and applying `database/schema.sql`. Cloud-backed behavior cannot be confirmed until configured against your own project.
-- Still not implemented: production hosting/deployment and live-device/browser matrix testing. Private-room codes can be shared as friend invitations; a persistent friends list is not included.
+- Still not implemented: production hosting for the Node.js multiplayer server and testing on physical Android/iOS devices. GitHub Pages hosts the frontend only, so online multiplayer is unavailable on the public site until the race server is deployed separately. Private-room codes can be shared as friend invitations; a persistent friends list is not included.
 - The race scene uses original geometry generated in code; no third-party car or track models are bundled. Optional Barlow Condensed and DM Sans fonts load from Google Fonts with system fallbacks.
 
 ## Project layout
