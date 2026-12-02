@@ -140,6 +140,7 @@ test('private rooms validate membership, readiness, host permissions and server-
   const hostState = nextState.players.find((player) => player.id === created.playerId)
   assert.ok(hostState.distance > 0)
   assert.ok(hostState.distance < 500)
+  assert.ok(hostState.nitro < 100)
 })
 
 test('room reconnect token restores a disconnected player during the grace period', async () => {

@@ -2286,19 +2286,6 @@ a:focus-visible {
   font-weight: 700;
 }
 
-.nitro-button {
-  margin-top: 8px;
-  padding: 6px 9px;
-  border: 1px solid #70d7ff70;
-  background: #70d7ff18;
-  color: #9de4ff;
-  cursor: pointer;
-  font-size: 7px;
-  font-weight: 700;
-  letter-spacing: 0.7px;
-  touch-action: none;
-}
-
 .race-instructions {
   position: absolute;
   z-index: 2;
@@ -2565,12 +2552,6 @@ a:focus-visible {
   }
 
   .race-speed > span {
-    font-size: 6px;
-  }
-
-  .nitro-button {
-    margin-top: 5px;
-    padding: 5px;
     font-size: 6px;
   }
 

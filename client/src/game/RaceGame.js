@@ -305,10 +305,10 @@ export function createRaceGame({
     <div class="race-bottom-hud">
       <div class="race-energy"><div><span>ENERGY <small class="energy-pickup-count">CELLS <b id="race-pickup-count">0/10</b></small></span><b id="race-energy-label">100%</b></div><div class="energy-track"><span id="race-energy-bar"></span></div></div>
       <div class="race-speed"><strong id="race-speed">000</strong><span>KM/H</span></div>
-      <div class="race-nitro"><div><span>NITRO</span><b id="race-nitro-label">READY</b></div><div class="nitro-track"><span id="race-nitro-bar"></span></div><button class="nitro-button" type="button">NITRO · SPACE</button></div>
+      <div class="race-nitro"><div><span>NITRO</span><b id="race-nitro-label">AUTO</b></div><div class="nitro-track"><span id="race-nitro-bar"></span></div></div>
     </div>
 
-    <div class="race-instructions"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / ARROWS <span>·</span> DRIVE <kbd>SPACE</kbd> NITRO</div>
+    <div class="race-instructions"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / ARROWS <span>·</span> DRIVE</div>
     <div class="touch-controls" aria-label="Touch driving controls">
       <div class="touch-steering">
         <button type="button" data-control="left" aria-label="Steer left">←</button>
@@ -668,7 +668,7 @@ export function createRaceGame({
     return { mesh, distance, lane: index % 2 ? 5 : -5, collectedAt: -1 }
   })
 
-  const controls = { left: false, right: false, accelerate: false, brake: false, nitro: false }
+  const controls = { left: false, right: false, accelerate: false, brake: false }
   const race = {
     state: isOnline ? 'online-countdown' : 'countdown',
     countdown: 3,
@@ -809,7 +809,7 @@ export function createRaceGame({
     byId('race-energy-label').textContent = `${Math.round(player.energy)}%`
     byId('race-energy-bar').style.width = `${player.energy}%`
     byId('race-pickup-count').textContent = `${player.pickupsCollected}/${pickups.length * track.laps}`
-    byId('race-nitro-label').textContent = player.nitro > 0 ? `${Math.round(player.nitro)}%` : 'EMPTY'
+    byId('race-nitro-label').textContent = player.nitro > 0 ? 'AUTO' : 'EMPTY'
     byId('race-nitro-bar').style.width = `${player.nitro}%`
   }
 
@@ -999,10 +999,11 @@ export function createRaceGame({
     const throttle = controls.accelerate ? 1 : 0
     const braking = controls.brake ? 1 : 0
     const surfaceGrip = weather.id === 'rain' ? 0.88 : 1
-    const usingNitro = controls.nitro && player.nitro > 0 && !braking
+    const usingNitro = player.nitro > 0 && !braking
     const maxSpeed = player.performance.maxSpeed + (usingNitro ? 13 : 0)
     const rollingResistance = player.speed > 0 && !throttle ? 1.8 : 0
-    player.speed += (throttle * 18 * player.performance.acceleration * surfaceGrip - braking * 31 * player.performance.braking - rollingResistance) * delta
+    const nitroAcceleration = usingNitro ? 12 * player.performance.acceleration * surfaceGrip : 0
+    player.speed += (throttle * 18 * player.performance.acceleration * surfaceGrip + nitroAcceleration - braking * 31 * player.performance.braking - rollingResistance) * delta
     player.speed = THREE.MathUtils.clamp(player.speed, 0, maxSpeed)
     player.controlLoss = Math.max(0, player.controlLoss - delta * 0.45)
     if (usingNitro) player.nitro = Math.max(0, player.nitro - 35 * delta)
@@ -1095,7 +1096,7 @@ export function createRaceGame({
 
   function keyDown(event) {
     const key = event.key.toLowerCase()
-    const map = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'accelerate', w: 'accelerate', arrowdown: 'brake', s: 'brake', ' ': 'nitro', shift: 'nitro' }
+    const map = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'accelerate', w: 'accelerate', arrowdown: 'brake', s: 'brake' }
     if (map[key]) {
       event.preventDefault()
       setControl(map[key], true)
@@ -1105,23 +1106,23 @@ export function createRaceGame({
 
   function keyUp(event) {
     const key = event.key.toLowerCase()
-    const map = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'accelerate', w: 'accelerate', arrowdown: 'brake', s: 'brake', ' ': 'nitro', shift: 'nitro' }
+    const map = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'accelerate', w: 'accelerate', arrowdown: 'brake', s: 'brake' }
     if (map[key]) setControl(map[key], false)
   }
 
   function pointerControl(event) {
-    const button = event.target.closest('[data-control], .nitro-button')
+    const button = event.target.closest('[data-control]')
     if (!button) return
     event.preventDefault()
-    const control = button.dataset.control || 'nitro'
+    const control = button.dataset.control
     if (control in controls) controls[control] = true
     if (button.setPointerCapture && event.pointerId !== undefined) button.setPointerCapture(event.pointerId)
   }
 
   function releaseControl(event) {
-    const button = event.target.closest('[data-control], .nitro-button')
+    const button = event.target.closest('[data-control]')
     if (!button) return
-    const control = button.dataset.control || 'nitro'
+    const control = button.dataset.control
     if (control in controls) controls[control] = false
   }
 

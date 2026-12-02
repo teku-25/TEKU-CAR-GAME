@@ -389,10 +389,11 @@ export function attachGameServer(io, {
       ? { left: false, right: false, accelerate: false, brake: false, nitro: false }
       : player.controls
     const surfaceGrip = room.weather === 'rain' ? 0.88 : 1
-    const usingNitro = controls.nitro && player.nitro > 0 && !controls.brake
+    const usingNitro = player.nitro > 0 && !controls.brake
     const throttle = controls.accelerate ? 1 : 0.72
     const braking = controls.brake ? 1 : 0
-    player.speed += (throttle * 18 * player.performance.acceleration * surfaceGrip - braking * 31 * player.performance.braking - 1.8) * delta
+    const nitroAcceleration = usingNitro ? 12 * player.performance.acceleration * surfaceGrip : 0
+    player.speed += (throttle * 18 * player.performance.acceleration * surfaceGrip + nitroAcceleration - braking * 31 * player.performance.braking - 1.8) * delta
     player.speed = Math.max(-7, Math.min(player.speed, player.performance.maxSpeed + (usingNitro ? 13 : 0)))
     if (usingNitro) player.nitro = Math.max(0, player.nitro - 35 * delta)
     player.distance += player.speed * (usingNitro ? 1.3 : 1) * delta
