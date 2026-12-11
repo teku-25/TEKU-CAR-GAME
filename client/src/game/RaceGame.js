@@ -30,8 +30,8 @@ function makeTrackPath(track) {
     for (let index = 0; index <= TRACK_SAMPLES; index += 1) {
       const distance = (index / TRACK_SAMPLES) * length
       points.push({
-        point: new THREE.Vector3(-length / 2 + distance, 0.12, 0),
-        tangent: new THREE.Vector3(1, 0, 0),
+        point: new THREE.Vector3(0, 0.12 + trackElevation(track.environment, distance), -length / 2 + distance),
+        tangent: new THREE.Vector3(0, 0, 1),
         length: distance,
       })
     }
@@ -94,6 +94,12 @@ function makeTrackPath(track) {
   return { points, length, closed: true }
 }
 
+function trackElevation(environment, distance) {
+  if (environment === 'mountain') return Math.sin(distance / 105) * 5 + Math.sin(distance / 37) * 1.6
+  if (environment === 'desert') return Math.sin(distance / 93) * 0.85 + Math.sin(distance / 29) * 0.28
+  return 0
+}
+
 function pointOnTrack(path, distance, lane = 0) {
   const wrapped = path.closed
     ? ((distance % path.length) + path.length) % path.length
@@ -143,37 +149,70 @@ function makeCar(color, isPlayer = false, carSpec = CARS[0], wheelStyle = 'slick
     emissiveIntensity: 1.8,
   })
 
-  const body = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.72, 4.1), paint)
-  body.position.y = 0.8
+  const bodyDimensions = {
+    truck: [2.7, 0.82, 4.4], suv: [2.5, 0.86, 4.25], compact: [1.82, 0.64, 3.35],
+    formula: [1.85, 0.5, 4.25],
+  }[carSpec.shape] || [2.15, 0.72, 4.1]
+  const isTruck = carSpec.shape === 'truck'
+  const isFormula = carSpec.shape === 'formula'
+  const body = new THREE.Mesh(new THREE.BoxGeometry(...bodyDimensions), paint)
+  body.position.y = isFormula ? 0.66 : 0.8
   body.castShadow = true
   car.add(body)
 
-  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.26, 1.25), paint)
-  hood.position.set(0, 1.05, 1.18)
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(bodyDimensions[0] * (isFormula ? 0.68 : 0.86), 0.26, 1.25), paint)
+  hood.position.set(0, isFormula ? 0.86 : 1.05, 1.18)
   hood.castShadow = true
   car.add(hood)
 
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.68, 1.72), glass)
-  cabin.position.set(0, 1.42, -0.22)
+  const cabinDimensions = {
+    truck: [1.82, 0.82, 1.7], suv: [1.72, 0.86, 1.9], compact: [1.28, 0.62, 1.45],
+    formula: [0.86, 0.43, 1.05],
+  }[carSpec.shape] || [1.45, 0.68, 1.72]
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(...cabinDimensions), glass)
+  cabin.position.set(0, isFormula ? 1.04 : isTruck || carSpec.shape === 'suv' ? 1.55 : 1.42, isTruck ? -0.25 : -0.22)
   cabin.castShadow = true
   car.add(cabin)
 
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.12, 0.85), dark)
-  roof.position.set(0, 1.79, -0.32)
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(cabinDimensions[0] * 0.84, 0.12, cabinDimensions[2] * 0.72), dark)
+  roof.position.set(0, cabin.position.y + cabinDimensions[1] / 2 + 0.06, -0.32)
   car.add(roof)
 
-  const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.2, 0.32), dark)
-  bumper.position.set(0, 0.57, 2.03)
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(bodyDimensions[0] * 1.06, 0.2, 0.32), dark)
+  bumper.position.set(0, 0.52, 2.03)
   car.add(bumper)
 
-  for (const x of [-1.12, 1.12]) {
-    for (const z of [-1.33, 1.35]) {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.28, 12), tire)
+  if (isTruck) {
+    const bedFloor = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.14, 1.55), dark)
+    bedFloor.position.set(0, 1.17, -1.35)
+    car.add(bedFloor)
+    for (const x of [-1.18, 1.18]) {
+      const side = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 1.7), paint)
+      side.position.set(x, 1.42, -1.35)
+      car.add(side)
+    }
+  }
+
+  if (isFormula || ['long', 'low', 'wide'].includes(carSpec.shape)) {
+    const spoiler = new THREE.Mesh(new THREE.BoxGeometry(bodyDimensions[0] * 1.22, 0.14, 0.32), dark)
+    spoiler.position.set(0, isFormula ? 1.24 : 1.47, -1.98)
+    car.add(spoiler)
+    const splitter = new THREE.Mesh(new THREE.BoxGeometry(bodyDimensions[0] * 1.2, 0.1, 0.55), dark)
+    splitter.position.set(0, 0.48, 2.22)
+    car.add(splitter)
+  }
+
+  const wheelX = (bodyDimensions[0] / 2) + (isFormula ? 0.18 : 0.04)
+  const wheelZ = isFormula ? [-1.3, 1.45] : [-1.33, 1.35]
+  for (const x of [-wheelX, wheelX]) {
+    for (const z of wheelZ) {
+      const wheelRadius = isFormula ? 0.46 : carSpec.shape === 'suv' || isTruck ? 0.48 : 0.42
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(wheelRadius, wheelRadius, 0.28, 12), tire)
       wheel.rotation.z = Math.PI / 2
       wheel.position.set(x, 0.52, z)
       wheel.castShadow = true
       car.add(wheel)
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.3, 12), wheelFinish)
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(wheelRadius * 0.55, wheelRadius * 0.55, 0.3, 12), wheelFinish)
       rim.rotation.z = Math.PI / 2
       rim.position.copy(wheel.position)
       car.add(rim)
@@ -185,9 +224,11 @@ function makeCar(color, isPlayer = false, carSpec = CARS[0], wheelStyle = 'slick
   }
 
   if (isPlayer) {
-    const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.12, 0.28), dark)
-    spoiler.position.set(0, 1.47, -1.92)
-    car.add(spoiler)
+    if (!isFormula && !isTruck && !['long', 'low', 'wide'].includes(carSpec.shape)) {
+      const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.12, 0.28), dark)
+      spoiler.position.set(0, 1.47, -1.92)
+      car.add(spoiler)
+    }
   }
 
   const shapeScale = {
@@ -195,6 +236,10 @@ function makeCar(color, isPlayer = false, carSpec = CARS[0], wheelStyle = 'slick
     long: [0.98, 1, 1.09],
     low: [0.96, 0.88, 1.04],
     wide: [1.08, 1.03, 0.98],
+    truck: [1, 1, 1],
+    suv: [1, 1, 1],
+    compact: [1, 1, 1],
+    formula: [1, 1, 1],
   }[carSpec.shape] || [1, 1, 1]
   car.scale.set(...shapeScale)
   car.traverse((object) => {
@@ -216,7 +261,7 @@ function makeRibbon(path, halfWidth, y, color, scene, opacity = 1) {
     const side = new THREE.Vector3(sample.tangent.z, 0, -sample.tangent.x)
     const left = sample.point.clone().addScaledVector(side, -halfWidth)
     const right = sample.point.clone().addScaledVector(side, halfWidth)
-    vertices.push(left.x, y, left.z, right.x, y, right.z)
+    vertices.push(left.x, y + sample.point.y - 0.12, left.z, right.x, y + sample.point.y - 0.12, right.z)
     if (i < samples) {
       const offset = i * 2
       indices.push(offset, offset + 1, offset + 2, offset + 1, offset + 3, offset + 2)
@@ -385,7 +430,8 @@ export function createRaceGame({
   }[weather.id]
   scene.background = new THREE.Color(weatherPalette.sky)
   const visibility = isStraightCourse ? track.straightLength : weatherPalette.fogFar
-  scene.fog = new THREE.Fog(weatherPalette.fog, weatherPalette.fogNear, visibility)
+  const fogColor = track.environment === 'desert' ? '#c79568' : weatherPalette.fog
+  scene.fog = new THREE.Fog(fogColor, weatherPalette.fogNear, track.environment === 'desert' ? 440 : visibility)
 
   const cameraFar = isStraightCourse ? track.straightLength + 500 : 850
   const camera = new THREE.PerspectiveCamera(61, view.clientWidth / view.clientHeight, 0.1, cameraFar)
@@ -404,10 +450,21 @@ export function createRaceGame({
   sunlight.shadow.camera.bottom = -shadowDepth
   scene.add(sunlight)
 
-  const groundWidth = track.straightLength ? track.straightLength + (track.turnRadius || 0) * 2 + 400 : 1100
-  const groundDepth = track.shape === 'straight' ? 900 : track.straightLength ? track.turnRadius * 2 + 400 : 900
+  const groundWidth = track.shape === 'straight' ? 900 : track.straightLength ? track.straightLength + (track.turnRadius || 0) * 2 + 400 : 1100
+  const groundDepth = track.shape === 'straight' ? track.straightLength + 400 : track.straightLength ? track.turnRadius * 2 + 400 : 900
+  const roughTerrain = track.environment === 'mountain' || track.environment === 'desert'
+  const groundGeometry = new THREE.PlaneGeometry(groundWidth, groundDepth, 48, roughTerrain ? 260 : 1)
+  if (roughTerrain) {
+    const positions = groundGeometry.attributes.position
+    for (let index = 0; index < positions.count; index += 1) {
+      const distance = track.straightLength / 2 - positions.getY(index)
+      positions.setZ(index, trackElevation(track.environment, distance))
+    }
+    positions.needsUpdate = true
+    groundGeometry.computeVertexNormals()
+  }
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(groundWidth, groundDepth),
+    groundGeometry,
     new THREE.MeshStandardMaterial({ color: track.groundColor, roughness: 1 }),
   )
   ground.rotation.x = -Math.PI / 2
@@ -416,22 +473,26 @@ export function createRaceGame({
   scene.add(ground)
 
   const path = makeTrackPath(track)
-  makeRibbon(path, track.width / 2 + 5.5, 0.05, '#e8e7d8', scene)
-  makeRibbon(path, track.width / 2 + 2.4, 0.075, '#dd3136', scene)
-  makeRibbon(path, track.width / 2, 0.105, '#343938', scene)
-  makeRibbon(path, track.width / 2 - 0.45, 0.115, '#3e4341', scene)
+  const cityChallenges = []
+  const hitCityChallenges = new Set()
+  const roughCourse = track.environment === 'desert' || track.environment === 'mountain'
+  const roadColor = track.environment === 'desert' ? '#c9965f' : track.environment === 'mountain' ? '#9a8966' : '#343938'
+  if (!roughCourse) makeRibbon(path, track.width / 2 + 5.5, 0.05, '#e8e7d8', scene)
+  if (!roughCourse) makeRibbon(path, track.width / 2 + 2.4, 0.075, '#dd3136', scene)
+  makeRibbon(path, track.width / 2, 0.105, roadColor, scene)
+  if (!roughCourse) makeRibbon(path, track.width / 2 - 0.45, 0.115, '#3e4341', scene)
 
   const lineMaterial = new THREE.LineDashedMaterial({ color: '#e9e9d8', dashSize: 2.2, gapSize: 2.2, transparent: true, opacity: 0.7 })
   const centerLinePoints = []
   for (let i = 0; i < TRACK_SAMPLES; i += 1) {
-    if (i % 8 < 4) centerLinePoints.push(path.points[i].point.clone().setY(0.16))
+    if (!roughCourse && i % 8 < 4) centerLinePoints.push(path.points[i].point.clone().setY(0.16))
   }
   const centerLineGeometry = new THREE.BufferGeometry().setFromPoints(centerLinePoints)
   const centerLine = new THREE.LineSegments(centerLineGeometry, lineMaterial)
   centerLine.computeLineDistances()
   scene.add(centerLine)
 
-  for (let i = 0; i < 80; i += 1) {
+  for (let i = 0; i < (roughCourse ? 0 : 80); i += 1) {
     const distance = (i / 80) * path.length
     const outer = pointOnTrack(path, distance, track.width / 2 + 6.5)
     const inner = pointOnTrack(path, distance, -track.width / 2 - 6.5)
@@ -492,6 +553,25 @@ export function createRaceGame({
       building.receiveShadow = true
       scene.add(building)
     }
+    const blockMaterial = new THREE.MeshStandardMaterial({ color: '#e3a52b', roughness: 0.76, emissive: '#6b3510', emissiveIntensity: 0.3 })
+    const bollardMaterial = new THREE.MeshStandardMaterial({ color: '#f05b45', roughness: 0.72 })
+    for (let index = 0; index < 18; index += 1) {
+      const distance = 95 + index * 122
+      const lane = index % 2 ? -8 : 8
+      cityChallenges.push({ distance, lane })
+      const point = pointOnTrack(path, distance, lane)
+      const obstacle = new THREE.Mesh(new THREE.BoxGeometry(5, 1.1, 2.2), blockMaterial)
+      obstacle.position.copy(point.position).setY(point.position.y + 0.65)
+      obstacle.rotation.y = point.heading
+      obstacle.castShadow = true
+      scene.add(obstacle)
+      for (const offset of [-3, 3]) {
+        const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.48, 1.25, 8), bollardMaterial)
+        const bollardPoint = pointOnTrack(path, distance, lane + offset)
+        bollard.position.copy(bollardPoint.position).setY(bollardPoint.position.y + 0.65)
+        scene.add(bollard)
+      }
+    }
   }
 
   if (track.environment === 'desert') {
@@ -500,7 +580,7 @@ export function createRaceGame({
       const sample = pointOnTrack(path, (index / 38) * path.length, track.width / 2 + 25 + (index % 4) * 10)
       const size = 2 + (index % 4) * 0.8
       const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(size, 0), rockMaterial)
-      rock.position.copy(sample.position).setY(size * 0.52)
+      rock.position.copy(sample.position).setY(sample.position.y + size * 0.52)
       rock.scale.y = 0.55
       rock.rotation.y = index * 0.71
       scene.add(rock)
@@ -517,6 +597,51 @@ export function createRaceGame({
       peak.rotation.y = index * 0.57
       scene.add(peak)
     }
+    const grassMaterial = new THREE.MeshStandardMaterial({ color: '#678c49', roughness: 1 })
+    const grass = new THREE.InstancedMesh(new THREE.ConeGeometry(0.24, 0.9, 3), grassMaterial, 1500)
+    const grassBlade = new THREE.Object3D()
+    for (let index = 0; index < 1500; index += 1) {
+      const distance = Math.random() * path.length
+      const side = Math.random() < 0.5 ? -1 : 1
+      const lane = side * (track.width / 2 + 4 + Math.random() * 170)
+      const point = pointOnTrack(path, distance, lane)
+      grassBlade.position.set(point.position.x, point.position.y + 0.38, point.position.z)
+      grassBlade.rotation.set(0, Math.random() * Math.PI, (Math.random() - 0.5) * 0.22)
+      const scale = 0.55 + Math.random() * 1.2
+      grassBlade.scale.set(scale, scale, scale)
+      grassBlade.updateMatrix()
+      grass.setMatrixAt(index, grassBlade.matrix)
+    }
+    grass.instanceMatrix.needsUpdate = true
+    grass.castShadow = true
+    scene.add(grass)
+  }
+
+  const desertDustZones = track.environment === 'desert'
+    ? Array.from({ length: 5 }, (_, index) => 360 + index * 470)
+    : []
+  for (const [zoneIndex, distance] of desertDustZones.entries()) {
+    const dustPositions = new Float32Array(240 * 3)
+    for (let index = 0; index < 240; index += 1) {
+      const sample = pointOnTrack(path, distance + (Math.random() - 0.5) * 100, (Math.random() - 0.5) * track.width * 1.8)
+      const offset = index * 3
+      dustPositions[offset] = sample.position.x + (Math.random() - 0.5) * 5
+      dustPositions[offset + 1] = sample.position.y + 0.7 + Math.random() * 8
+      dustPositions[offset + 2] = sample.position.z + (Math.random() - 0.5) * 8
+    }
+    const dustGeometry = new THREE.BufferGeometry()
+    dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3))
+    scene.add(new THREE.Points(dustGeometry, new THREE.PointsMaterial({
+      color: '#d1a074', size: 3.8, transparent: true, opacity: 0.28, depthWrite: false,
+    })))
+
+    const lane = zoneIndex % 2 === 0 ? 8 : -8
+    cityChallenges.push({ distance: distance + 28, lane })
+    const hazardPoint = pointOnTrack(path, distance + 28, lane)
+    const hazard = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6, 0), new THREE.MeshStandardMaterial({ color: '#79513a', roughness: 1 }))
+    hazard.position.copy(hazardPoint.position).setY(hazardPoint.position.y + 1.5)
+    hazard.scale.y = 0.62
+    scene.add(hazard)
   }
 
   let rainLines
@@ -733,8 +858,9 @@ export function createRaceGame({
   function placeCar(car) {
     const point = pointOnTrack(path, car.distance, car.lane)
     car.mesh.position.copy(point.position)
-    car.mesh.position.y = 0.16
-    car.mesh.rotation.y = point.heading + (car.speed < -0.5 ? Math.PI : 0)
+    car.mesh.position.y = point.position.y + 0.04
+    const steeringYaw = THREE.MathUtils.clamp((car.lateralSpeed || 0) * 0.035, -0.28, 0.28)
+    car.mesh.rotation.y = point.heading + steeringYaw + (car.speed < -0.5 ? Math.PI : 0)
   }
 
   const mapBounds = path.points.reduce((result, sample) => ({
@@ -998,21 +1124,31 @@ export function createRaceGame({
     const steering = steeringInput + player.controlLoss * Math.sin(race.elapsed * 16) * 0.65
     const throttle = controls.accelerate ? 1 : 0
     const braking = controls.brake ? 1 : 0
-    const surfaceGrip = weather.id === 'rain' ? 0.88 : 1
+    const inDust = desertDustZones.some((distance) => Math.abs(player.distance - distance) < 72)
+    if (track.environment === 'desert') {
+      scene.fog.near = inDust ? 22 : weatherPalette.fogNear
+      scene.fog.far = inDust ? 125 : 440
+    }
+    const surfaceGrip = (weather.id === 'rain' ? 0.88 : 1) * (inDust ? 0.72 : 1)
     const usingNitro = player.nitro > 0 && !braking
     const maxSpeed = player.performance.maxSpeed + (usingNitro ? 13 : 0)
     const rollingResistance = player.speed > 0 && !throttle ? 1.8 : 0
     const nitroAcceleration = usingNitro ? 12 * player.performance.acceleration * surfaceGrip : 0
-    player.speed += (throttle * 18 * player.performance.acceleration * surfaceGrip + nitroAcceleration - braking * 31 * player.performance.braking - rollingResistance) * delta
+    player.speed += (throttle * 18 * player.performance.acceleration * surfaceGrip + nitroAcceleration - braking * 31 * player.performance.braking - rollingResistance - (inDust ? 3.5 : 0)) * delta
     player.speed = THREE.MathUtils.clamp(player.speed, 0, maxSpeed)
     player.controlLoss = Math.max(0, player.controlLoss - delta * 0.45)
     if (usingNitro) player.nitro = Math.max(0, player.nitro - 35 * delta)
     player.distance += player.speed * (usingNitro ? 1.3 : 1) * delta
 
-    const steeringStrength = Math.max(0.28, Math.min(1, Math.abs(player.speed) / 14))
-    player.lateralSpeed += steering * steeringStrength * 14 * player.performance.handling * surfaceGrip * delta
-    player.lateralSpeed *= Math.max(0, 1 - delta * 4)
+    const steeringStrength = Math.max(5, Math.min(14, Math.abs(player.speed) * 0.55)) * player.performance.handling * surfaceGrip
+    player.lateralSpeed = THREE.MathUtils.damp(player.lateralSpeed, steering * steeringStrength, steeringInput ? 14 : 7, delta)
     player.lane += player.lateralSpeed * delta
+    for (const [index, obstacle] of cityChallenges.entries()) {
+      if (hitCityChallenges.has(index) || Math.abs(player.distance - obstacle.distance) > 4 || Math.abs(player.lane - obstacle.lane) > 4) continue
+      hitCityChallenges.add(index)
+      player.speed *= 0.58
+      player.lateralSpeed += obstacle.lane > player.lane ? -5 : 5
+    }
     if (Math.abs(player.lane) > track.width / 2 - 1) {
       player.lane = THREE.MathUtils.clamp(player.lane, -track.width / 2 - 3, track.width / 2 + 3)
       player.speed = Math.max(0, player.speed - 12 * delta)
@@ -1170,8 +1306,6 @@ export function createRaceGame({
   screen.addEventListener('click', (event) => {
     const button = event.target.closest('button')
     if (!button) return
-    if (button.dataset.control === 'left') player.lateralSpeed += 6.5
-    if (button.dataset.control === 'right') player.lateralSpeed -= 6.5
     if (button.matches('.pause-button')) togglePause()
     if (button.matches('.resume-button')) togglePause(false)
     if (button.matches('.exit-button')) screen.querySelector('.exit-overlay').hidden = false

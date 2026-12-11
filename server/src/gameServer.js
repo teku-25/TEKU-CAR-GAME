@@ -398,10 +398,10 @@ export function attachGameServer(io, {
     if (usingNitro) player.nitro = Math.max(0, player.nitro - 35 * delta)
     player.distance += player.speed * (usingNitro ? 1.3 : 1) * delta
 
-    const steering = (controls.right ? 1 : 0) - (controls.left ? 1 : 0)
+    const steering = (controls.left ? 1 : 0) - (controls.right ? 1 : 0)
     player.laneVelocity = (player.laneVelocity || 0) + steering * Math.max(0.28, Math.min(1, Math.abs(player.speed) / 14))
-      * 14 * player.performance.handling * surfaceGrip * delta
-    player.laneVelocity *= Math.max(0, 1 - delta * 4)
+      * 24 * player.performance.handling * surfaceGrip * delta
+    player.laneVelocity *= Math.max(0, 1 - delta * 3.5)
     player.lane += player.laneVelocity * delta
     if (Math.abs(player.lane) > room.track.width / 2 - 1) {
       player.lane = Math.max(-room.track.width / 2 - 3, Math.min(player.lane, room.track.width / 2 + 3))

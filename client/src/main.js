@@ -404,11 +404,11 @@ function updateGarageView() {
   for (const option of carCatalog) {
     const button = document.createElement('button')
     button.type = 'button'
-    button.className = `garage-car-choice shape-${option.shape}`
+    button.className = `garage-car-choice shape-${option.shape} size-${option.size || 'medium'}`
     button.setAttribute('aria-pressed', String(option.id === car.id))
     button.setAttribute('aria-label', `${option.name}, ${option.className}`)
     const icon = document.createElement('span')
-    icon.className = `garage-car-icon shape-${option.shape}`
+    icon.className = `garage-car-icon shape-${option.shape} size-${option.size || 'medium'}`
     icon.style.setProperty('--car-paint', selectedPaint.value)
     icon.style.setProperty('--wheel-finish', selectedWheel.value.color)
     icon.setAttribute('aria-hidden', 'true')
@@ -429,7 +429,7 @@ function updateGarageView() {
 
   document.querySelector('#garage-car-name').textContent = car.name
   document.querySelector('#garage-car-class').textContent = car.className
-  document.querySelector('#garage-car-icon').className = `garage-car-icon shape-${car.shape}`
+  document.querySelector('#garage-car-icon').className = `garage-car-icon shape-${car.shape} size-${car.size || 'medium'}`
   document.querySelector('#garage-car-icon').style.setProperty('--car-paint', selectedPaint.value)
   garageStats.replaceChildren()
   const stats = [

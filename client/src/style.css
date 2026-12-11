@@ -765,7 +765,7 @@ a:focus-visible {
 .garage-car-choice {
   display: grid;
   min-height: 81px;
-  grid-template-columns: 55px minmax(0, 1fr);
+  grid-template-columns: 76px minmax(0, 1fr);
   grid-template-rows: 1fr 1fr;
   align-items: center;
   gap: 1px 9px;
@@ -793,6 +793,13 @@ a:focus-visible {
   transform: scale(0.7);
   transform-origin: left center;
 }
+
+.garage-car-choice .garage-car-icon.size-small { transform: scale(0.54); }
+.garage-car-choice .garage-car-icon.size-medium { transform: scale(0.7); }
+.garage-car-choice .garage-car-icon.size-large { transform: scale(0.9); }
+.garage-selected-car .garage-car-icon.size-small { transform: scale(0.72); transform-origin: left center; }
+.garage-selected-car .garage-car-icon.size-medium { transform: scale(1); transform-origin: left center; }
+.garage-selected-car .garage-car-icon.size-large { transform: scale(1.28); transform-origin: left center; }
 
 .garage-car-choice strong {
   overflow: hidden;
@@ -1019,6 +1026,14 @@ a:focus-visible {
 .garage-car-choice.shape-long .garage-car-icon::before { left: 0; right: 0; }
 .garage-car-choice.shape-low .garage-car-icon::after { top: 10px; height: 10px; }
 .garage-car-choice.shape-wide .garage-car-icon::before { left: 0; right: 0; height: 20px; }
+.garage-car-choice.shape-truck .garage-car-icon::before { left: -3px; right: -3px; height: 22px; }
+.garage-car-choice.shape-truck .garage-car-icon::after { left: 30px; width: 30px; height: 15px; top: 7px; }
+.garage-car-choice.shape-suv .garage-car-icon::before { left: -1px; right: -1px; height: 21px; }
+.garage-car-choice.shape-suv .garage-car-icon::after { left: 23px; width: 41px; height: 16px; top: 6px; }
+.garage-car-choice.shape-compact .garage-car-icon::before { left: 9px; right: 9px; height: 17px; }
+.garage-car-choice.shape-compact .garage-car-icon::after { left: 28px; width: 28px; height: 11px; top: 9px; }
+.garage-car-choice.shape-formula .garage-car-icon::before { left: 12px; right: 12px; height: 13px; bottom: 10px; border-radius: 45% 45% 30% 30%; }
+.garage-car-choice.shape-formula .garage-car-icon::after { left: 34px; width: 15px; height: 9px; top: 12px; }
 
 .spec-number {
   color: #f3f5f2;

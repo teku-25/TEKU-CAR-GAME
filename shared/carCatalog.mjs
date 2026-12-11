@@ -1,14 +1,14 @@
 export const CARS = [
-  { id: 'tek-racer', name: 'TEKU RACER', className: 'GT SPORT', speed: 82, acceleration: 82, handling: 82, braking: 82, shape: 'sport' },
-  { id: 'nitro-xr', name: 'NITRO XR', className: 'SPRINT GT', speed: 94, acceleration: 84, handling: 68, braking: 72, shape: 'long' },
-  { id: 'vortex-s', name: 'VORTEX S', className: 'TRACK SPEC', speed: 77, acceleration: 78, handling: 95, braking: 88, shape: 'low' },
-  { id: 'atlas-r', name: 'ATLAS R', className: 'GRAND TOURER', speed: 86, acceleration: 74, handling: 80, braking: 92, shape: 'wide' },
-  { id: 'mirage-x', name: 'MIRAGE X', className: 'AERO SPORT', speed: 85, acceleration: 92, handling: 77, braking: 72, shape: 'long' },
-  { id: 'stormhawk', name: 'STORMHAWK', className: 'RACE COUPE', speed: 91, acceleration: 78, handling: 75, braking: 82, shape: 'wide' },
-  { id: 'eclipse-r', name: 'ECLIPSE R', className: 'CIRCUIT GT', speed: 74, acceleration: 76, handling: 91, braking: 91, shape: 'low' },
-  { id: 'kestrel-gt', name: 'KESTREL GT', className: 'LIGHTWEIGHT', speed: 78, acceleration: 86, handling: 92, braking: 75, shape: 'sport' },
-  { id: 'dune-wolf', name: 'DUNE WOLF', className: 'RALLY SPORT', speed: 80, acceleration: 90, handling: 72, braking: 88, shape: 'wide' },
-  { id: 'nova-gt', name: 'NOVA GT', className: 'ENDURANCE', speed: 87, acceleration: 84, handling: 84, braking: 83, shape: 'sport' },
+  { id: 'tek-racer', name: 'TEKU FAMILY', className: 'HOME SEDAN · MEDIUM', size: 'medium', speed: 74, acceleration: 72, handling: 78, braking: 82, shape: 'sport' },
+  { id: 'nitro-xr', name: 'NITRO XR', className: 'SPRINT RACER · SMALL', size: 'small', speed: 96, acceleration: 88, handling: 76, braking: 72, shape: 'long' },
+  { id: 'vortex-s', name: 'VORTEX S', className: 'FORMULA RACER · SMALL', size: 'small', speed: 91, acceleration: 93, handling: 95, braking: 92, shape: 'formula' },
+  { id: 'atlas-r', name: 'ATLAS R', className: 'WORK PICKUP · LARGE', size: 'large', speed: 68, acceleration: 65, handling: 65, braking: 78, shape: 'truck' },
+  { id: 'mirage-x', name: 'MIRAGE X', className: 'SPORT COUPE · MEDIUM', size: 'medium', speed: 88, acceleration: 91, handling: 82, braking: 80, shape: 'long' },
+  { id: 'stormhawk', name: 'STORMHAWK', className: 'RACE MUSCLE · LARGE', size: 'large', speed: 92, acceleration: 84, handling: 72, braking: 79, shape: 'wide' },
+  { id: 'eclipse-r', name: 'ECLIPSE R', className: 'TRACK RACER · SMALL', size: 'small', speed: 86, acceleration: 87, handling: 94, braking: 95, shape: 'low' },
+  { id: 'kestrel-gt', name: 'KESTREL GT', className: 'CITY HATCHBACK · SMALL', size: 'small', speed: 73, acceleration: 86, handling: 92, braking: 82, shape: 'compact' },
+  { id: 'dune-wolf', name: 'DUNE WOLF', className: 'RALLY SUV · LARGE', size: 'large', speed: 79, acceleration: 88, handling: 79, braking: 88, shape: 'suv' },
+  { id: 'nova-gt', name: 'NOVA GT', className: 'ENDURANCE RACER · MEDIUM', size: 'medium', speed: 89, acceleration: 86, handling: 87, braking: 86, shape: 'sport' },
 ]
 
 export const WHEEL_STYLES = [
