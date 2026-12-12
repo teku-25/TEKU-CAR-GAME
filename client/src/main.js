@@ -18,10 +18,7 @@ document.querySelector('#app').innerHTML = `
       <a class="nav-link active" href="#home">Home</a>
       <a class="nav-link" href="#modes">Race modes</a>
       <a class="nav-link" href="#garage">Garage</a>
-      <a class="nav-link" href="#leaderboard">Leaderboard</a>
-      <a class="nav-link" href="#tournaments">Tournaments</a>
       <a class="nav-link" href="#admin" id="admin-nav-link" hidden>Admin</a>
-      <a class="nav-link" href="#roadmap">Roadmap</a>
     </nav>
 
     <button class="header-action account-button" type="button">Driver profile <span aria-hidden="true">↗</span></button>
@@ -40,8 +37,8 @@ document.querySelector('#app').innerHTML = `
           <button class="button button-primary" type="button" data-start-race>
             Start a race <span aria-hidden="true">▶</span>
           </button>
-          <a class="button button-quiet" href="#roadmap">
-            <span class="play-icon" aria-hidden="true">▶</span> See what we're building
+          <a class="button button-quiet" href="#garage">
+            <span class="play-icon" aria-hidden="true">▶</span> Choose your car
           </a>
         </div>
         <div class="hero-proof" aria-label="Championship features">
@@ -55,7 +52,7 @@ document.querySelector('#app').innerHTML = `
 
       <div class="hero-art" role="img" aria-label="Illustration of a racing car on a neon-lit circuit">
         <div class="art-glow"></div>
-        <div class="art-label art-label-top"><span>01 / 04</span><span>THE CIRCUIT</span></div>
+        <div class="art-label art-label-top"><span>01 / 05</span><span>THE CIRCUIT</span></div>
         <div class="track track-back"></div>
         <div class="track track-front"></div>
         <div class="track-line"></div>
@@ -125,7 +122,7 @@ document.querySelector('#app').innerHTML = `
           <div class="mode-card-top"><span class="mode-index">01</span><span class="status-chip">PLAY NOW</span></div>
           <div class="mode-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 31h34l-3-11a4 4 0 0 0-4-3H14a4 4 0 0 0-4 3L7 31Zm2 0v7h6v-4h18v4h6v-7M15 17l3-7h12l3 7M14 25h5m10 0h5" /></svg></div>
           <h3>Solo championship</h3>
-          <p>Choose an environment and weather, then race three laps against 12 drivers.</p>
+          <p>Choose a track and weather, then race against 12 drivers.</p>
           <label class="difficulty-picker">RACE DIFFICULTY
             <select id="difficulty-select" aria-label="Choose race difficulty">
               <option value="beginner">Beginner</option>
@@ -137,7 +134,7 @@ document.querySelector('#app').innerHTML = `
               <option value="legend">Legend</option>
             </select>
           </label>
-          <div class="mode-meta"><span>12 AI opponents</span><span>3 laps</span></div>
+          <div class="mode-meta"><span>12 AI opponents</span><span id="solo-lap-count">3 laps</span></div>
           <button class="mode-card-action" type="button" data-start-race>Start solo race <span aria-hidden="true">→</span></button>
         </article>
 
@@ -197,32 +194,6 @@ document.querySelector('#app').innerHTML = `
       </div>
     </section>
 
-    <section class="leaderboard-section section-wrap" id="leaderboard" aria-labelledby="leaderboard-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">CHASE THE CHECKERED FLAG</p>
-          <h2 id="leaderboard-title">Global <span>standings.</span></h2>
-        </div>
-        <p class="section-intro">Verified online race points from signed-in drivers. Connect a Supabase project to load live standings.</p>
-      </div>
-      <div id="leaderboard-content" class="leaderboard-content" role="status" aria-live="polite">
-        <p class="data-message">Leaderboard is waiting for Supabase configuration.</p>
-      </div>
-    </section>
-
-    <section class="tournament-section section-wrap" id="tournaments" aria-labelledby="tournaments-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">RACE FOR THE TITLE</p>
-          <h2 id="tournaments-title">Championship <span>events.</span></h2>
-        </div>
-        <button class="button button-quiet" id="refresh-tournaments" type="button">Refresh events <span aria-hidden="true">↻</span></button>
-      </div>
-      <div id="tournament-list" class="tournament-list" role="status" aria-live="polite">
-        <p class="data-message">Configure Supabase to browse and enter tournaments.</p>
-      </div>
-    </section>
-
     <section class="admin-section section-wrap" id="admin" aria-labelledby="admin-title" hidden>
       <div class="section-heading">
         <div>
@@ -252,20 +223,6 @@ document.querySelector('#app').innerHTML = `
       </div>
     </section>
 
-    <section class="roadmap-section section-wrap" id="roadmap" aria-labelledby="roadmap-title">
-      <div class="roadmap-heading">
-        <p class="eyebrow">BUILT ONE LAP AT A TIME</p>
-        <h2 id="roadmap-title">The road to <span>race day.</span></h2>
-        <p>Each milestone will be implemented and tested before the next one begins.</p>
-      </div>
-      <ol class="roadmap-list">
-        <li class="roadmap-item is-complete"><span class="roadmap-dot"></span><span class="roadmap-number">01</span><div><h3>Project setup & homepage</h3><p>Responsive championship landing page and Vite frontend foundation.</p></div><span class="roadmap-state">COMPLETE</span></li>
-        <li class="roadmap-item is-complete"><span class="roadmap-dot"></span><span class="roadmap-number">02</span><div><h3>3D world & track</h3><p>Three.js circuit and driveable single-player race.</p></div><span class="roadmap-state">PLAYABLE</span></li>
-        <li class="roadmap-item is-complete"><span class="roadmap-dot"></span><span class="roadmap-number">03—06</span><div><h3>Driving, AI & race rules</h3><p>Playable controls, 12 AI rivals, laps, collisions, pickups and results.</p></div><span class="roadmap-state">PLAYABLE</span></li>
-        <li class="roadmap-item is-complete"><span class="roadmap-dot"></span><span class="roadmap-number">07</span><div><h3>Online rooms & race sync</h3><p>Private and public Socket.IO rooms, ready checks, reconnects and server-driven movement.</p></div><span class="roadmap-state">PLAYABLE</span></li>
-        <li class="roadmap-item"><span class="roadmap-dot"></span><span class="roadmap-number">08—10</span><div><h3>Accounts, competition & launch</h3>        <p>Profiles, saved history, ten-car garage, four tracks, changing weather, verified tournament races, protected admin tools and installable app are in place. Solo races are live on GitHub Pages; multiplayer-server hosting and physical-device testing remain.</p></div><span class="roadmap-state">IN PROGRESS</span></li>
-      </ol>
-    </section>
   </main>
 
   <footer class="site-footer">
@@ -274,7 +231,7 @@ document.querySelector('#app').innerHTML = `
       <span class="brand-name">TEKU <b>RACING</b><small>CHAMPIONSHIP</small></span>
     </a>
     <p>MADE FOR THE MOMENT BEFORE THE LIGHTS GO OUT.</p>
-    <button class="install-app-button" id="install-app" type="button" hidden>Install game</button>
+    <button class="install-app-button" id="install-app" type="button">Install game</button>
     <span class="footer-note">© 2026 TEKU RACING CHAMPIONSHIP</span>
   </footer>
   <div id="game-root"></div>
@@ -333,7 +290,6 @@ const driverRecords = document.querySelector('#driver-records')
 const driverStats = document.querySelector('#driver-stats')
 const driverAchievements = document.querySelector('#driver-achievements')
 const driverHistory = document.querySelector('#driver-history')
-const leaderboardContent = document.querySelector('#leaderboard-content')
 const toast = document.querySelector('.toast-message')
 const selectedPaint = { value: localStorage.getItem('teku-car-paint') || '#a7ff43' }
 let carCatalog = CARS
@@ -357,7 +313,6 @@ const garageEngineInput = document.querySelector('#engine-level')
 const garageHandlingInput = document.querySelector('#handling-setting')
 const garageStatus = document.querySelector('#garage-status')
 const garageSaveButton = document.querySelector('#save-garage')
-const tournamentList = document.querySelector('#tournament-list')
 const adminNavLink = document.querySelector('#admin-nav-link')
 const adminSection = document.querySelector('#admin')
 const adminStatus = document.querySelector('#admin-status')
@@ -389,14 +344,21 @@ function initializeRaceSettings() {
   }
   trackSelect.value = selectedTrack.value
   weatherSelect.value = selectedWeather.value
+  updateSoloLapCount()
   trackSelect.addEventListener('change', () => {
     selectedTrack.value = trackSelect.value
     localStorage.setItem('teku-track-id', selectedTrack.value)
+    updateSoloLapCount()
   })
   weatherSelect.addEventListener('change', () => {
     selectedWeather.value = weatherSelect.value
     localStorage.setItem('teku-weather-id', selectedWeather.value)
   })
+}
+
+function updateSoloLapCount() {
+  const track = TRACKS.find((entry) => entry.id === trackSelect.value) || TRACKS[0]
+  document.querySelector('#solo-lap-count').textContent = track.laps + (track.laps === 1 ? ' lap' : ' laps')
 }
 
 function updateGarageView() {
@@ -499,6 +461,14 @@ function storeGarageLocally() {
   localStorage.setItem('teku-car-paint', selectedPaint.value)
 }
 
+function savedGarageDetails() {
+  const car = selectedCar.value
+  const size = (car.size || 'medium').toUpperCase()
+  return car.name + ' (' + size + ') · ' + selectedPaint.value.toUpperCase()
+    + ' paint · ' + selectedWheel.value.name + ' wheels · Engine ' + engineLevel.value
+    + ' · Handling ' + handlingSetting.value + '%'
+}
+
 async function saveGarageSetup() {
   garageSaveButton.disabled = true
   storeGarageLocally()
@@ -506,14 +476,14 @@ async function saveGarageSetup() {
   try {
     const { getSupabaseClient, isSupabaseConfigured } = await import('./auth/supabaseClient.js')
     if (!isSupabaseConfigured()) {
-      garageStatus.textContent = 'Garage saved on this device. Configure Supabase and sign in to sync it online.'
+      garageStatus.textContent = 'Saved on this device: ' + savedGarageDetails() + '. Configure Supabase and sign in to sync online.'
       return
     }
     supabaseClient = await getSupabaseClient()
     const { data, error: sessionError } = await supabaseClient.auth.getSession()
     if (sessionError) throw sessionError
     if (!data.session) {
-      garageStatus.textContent = 'Garage saved on this device. Sign in to sync it to your profile.'
+      garageStatus.textContent = 'Saved on this device: ' + savedGarageDetails() + '. Sign in to sync it to your profile.'
       return
     }
     const { data: savedProfile, error } = await supabaseClient.from('profiles').update({
@@ -525,10 +495,10 @@ async function saveGarageSetup() {
     }).eq('id', data.session.user.id).select('id').maybeSingle()
     if (error) throw error
     if (!savedProfile) throw new Error('No matching driver profile was updated.')
-    garageStatus.textContent = 'Garage setup saved to your online profile.'
+    garageStatus.textContent = 'Saved to your online profile: ' + savedGarageDetails() + '.'
   } catch (error) {
     console.error('Unable to save garage setup:', error)
-    garageStatus.textContent = 'Saved locally, but could not sync. Check Supabase settings and row-level security.'
+    garageStatus.textContent = 'Saved on this device: ' + savedGarageDetails() + '. Could not sync online; check Supabase settings.'
   } finally {
     garageSaveButton.disabled = false
   }
@@ -564,29 +534,6 @@ async function ensureMultiplayerLobby() {
     },
   })
   return multiplayerLobby
-}
-
-async function joinTournamentMatch(tournamentId, matchId) {
-  try {
-    const { getSupabaseClient, isSupabaseConfigured } = await import('./auth/supabaseClient.js')
-    if (!isSupabaseConfigured()) {
-      showToast('Configure Supabase and sign in to race in tournaments.')
-      return
-    }
-    const client = await getSupabaseClient()
-    const { data, error } = await client.auth.getSession()
-    if (error) throw error
-    if (!data.session) {
-      showToast('Sign in with the account that entered this tournament to race your match.')
-      await openDriverProfile()
-      return
-    }
-    const lobby = await ensureMultiplayerLobby()
-    await lobby.joinTournamentMatch({ tournamentId, matchId })
-  } catch (error) {
-    console.error('Unable to join tournament race:', error)
-    showToast('Could not open the tournament race. Check your account and race server.')
-  }
 }
 
 async function launchRace(networkSession = null) {
@@ -645,52 +592,6 @@ function createDataTable(headers, rows, className) {
   return table
 }
 
-async function loadLeaderboard() {
-  const { isSupabaseConfigured, getSupabaseClient } = await import('./auth/supabaseClient.js')
-  if (!isSupabaseConfigured()) {
-    const message = document.createElement('p')
-    message.className = 'data-message'
-    message.textContent = 'Copy client/.env.example to client/.env and add your Supabase project URL and public anon key to load live standings.'
-    leaderboardContent.replaceChildren(message)
-    return
-  }
-
-  const message = document.createElement('p')
-  message.className = 'data-message'
-  message.textContent = 'Loading verified driver standings…'
-  leaderboardContent.replaceChildren(message)
-  try {
-    const client = await getSupabaseClient()
-    const { data, error } = await client
-      .from('global_leaderboard')
-      .select('player_id, display_name, wins, losses, points, rank, leaderboard_position')
-      .order('leaderboard_position', { ascending: true })
-      .limit(10)
-    if (error) throw error
-
-    if (!data.length) {
-      message.textContent = 'No verified online race results yet. Sign in and finish a multiplayer race to claim the first spot.'
-      return
-    }
-    const rows = data.map((driver) => [
-      `#${driver.leaderboard_position}`,
-      driver.display_name,
-      driver.rank,
-      driver.wins,
-      driver.losses,
-      driver.points.toLocaleString(),
-    ])
-    leaderboardContent.replaceChildren(createDataTable(
-      ['POS', 'DRIVER', 'RANK', 'WINS', 'LOSSES', 'POINTS'],
-      rows,
-      'data-table leaderboard-table',
-    ))
-  } catch (error) {
-    console.error('Unable to load the leaderboard:', error)
-    message.textContent = 'Could not load standings. Check the Supabase schema and connection, then retry.'
-  }
-}
-
 async function loadDriverRecords(user) {
   driverHistory.replaceChildren()
   driverStats.replaceChildren()
@@ -711,7 +612,7 @@ async function loadDriverRecords(user) {
         .single(),
       supabaseClient
         .from('race_results')
-        .select('finish_position, race_time_ms, laps_completed, score, created_at')
+        .select('finish_position, race_time_ms, laps_completed, score, created_at, race_sessions(laps)')
         .eq('player_id', user.id)
         .order('created_at', { ascending: false })
         .limit(5),
@@ -779,24 +680,14 @@ async function loadDriverRecords(user) {
       const position = `${result.finish_position}${suffix}`
       const date = formatter.format(new Date(result.created_at))
       const time = result.race_time_ms === null ? 'DNF' : `${(result.race_time_ms / 1000).toFixed(1)}s`
-      item.textContent = `${date} · ${position} · ${result.laps_completed}/3 laps · ${time} · ${result.score} pts`
+      const totalLaps = result.race_sessions?.laps || 3
+      item.textContent = `${date} · ${position} · ${result.laps_completed}/${totalLaps} laps · ${time} · ${result.score} pts`
       driverHistory.append(item)
     }
   } catch (error) {
     console.error('Unable to load the player profile:', error)
     loading.textContent = 'Could not load profile records. Check your connection and Supabase row-level security policies.'
   }
-}
-
-function showTournamentMessage(message, isError = false) {
-  let feedback = tournamentList.querySelector('.tournament-feedback')
-  if (!feedback) {
-    feedback = document.createElement('p')
-    feedback.className = 'tournament-feedback'
-    tournamentList.prepend(feedback)
-  }
-  feedback.textContent = message
-  feedback.classList.toggle('has-error', isError)
 }
 
 function renderTournamentBracket(container, bracket, { admin = false, currentUserId, onJoinMatch } = {}) {
@@ -831,7 +722,6 @@ function renderTournamentBracket(container, bracket, { admin = false, currentUse
         await adminRequest(`/tournaments/${encodeURIComponent(bracket.tournament.id)}/start`, { method: 'POST' })
         adminStatus.textContent = 'Bracket seeded; tournament is now in progress.'
         await loadAdminDashboard()
-        await loadTournaments()
       } catch (error) {
         adminStatus.textContent = error.message
       }
@@ -910,7 +800,6 @@ function renderTournamentBracket(container, bracket, { admin = false, currentUse
             })
             adminStatus.textContent = 'Match winner recorded.'
             await loadAdminDashboard()
-            await loadTournaments()
           } catch (error) {
             adminStatus.textContent = error.message
           }
@@ -939,184 +828,6 @@ function renderTournamentBracket(container, bracket, { admin = false, currentUse
     champion.className = 'tournament-champion'
     champion.textContent = `CHAMPION · ${playerNames.get(bracket.tournament.winner_id) || 'Driver'}`
     container.append(champion)
-  }
-}
-
-async function loadTournamentBracket(client, tournament, container, currentUserId) {
-  container.replaceChildren()
-  const loading = document.createElement('p')
-  loading.className = 'tournament-bracket-summary'
-  loading.textContent = 'Loading bracket…'
-  container.append(loading)
-  try {
-    const [roundResult, matchResult] = await Promise.all([
-      client.from('tournament_rounds').select('round_number,status')
-        .eq('tournament_id', tournament.id).order('round_number'),
-      client.from('tournament_matches')
-        .select('id,round_number,match_number,player_one_id,player_two_id,winner_id,status')
-        .eq('tournament_id', tournament.id).order('round_number').order('match_number'),
-    ])
-    if (roundResult.error) throw roundResult.error
-    if (matchResult.error) throw matchResult.error
-    const playerIds = [...new Set(matchResult.data.flatMap((match) => [
-      match.player_one_id,
-      match.player_two_id,
-      match.winner_id,
-    ]).filter(Boolean))]
-    const players = playerIds.length
-      ? await client.from('profiles').select('id,display_name').in('id', playerIds)
-      : { data: [], error: null }
-    if (players.error) throw players.error
-    renderTournamentBracket(container, {
-      tournament,
-      rounds: roundResult.data,
-      matches: matchResult.data,
-      players: players.data,
-      entries: [],
-    }, {
-      currentUserId,
-      onJoinMatch: joinTournamentMatch,
-    })
-    container.dataset.loaded = 'true'
-  } catch (error) {
-    console.error('Unable to load tournament bracket:', error)
-    const message = document.createElement('p')
-    message.className = 'tournament-bracket-summary has-error'
-    message.textContent = 'Could not load bracket data. Check the tournament schema and row-level security.'
-    container.replaceChildren(message)
-  }
-}
-
-async function loadTournaments() {
-  const { getSupabaseClient, isSupabaseConfigured } = await import('./auth/supabaseClient.js')
-  if (!isSupabaseConfigured()) {
-    const message = document.createElement('p')
-    message.className = 'data-message'
-    message.textContent = 'Copy client/.env.example to client/.env and configure Supabase to browse tournaments.'
-    tournamentList.replaceChildren(message)
-    return
-  }
-
-  tournamentList.replaceChildren()
-  const loading = document.createElement('p')
-  loading.className = 'data-message'
-  loading.textContent = 'Loading championship events…'
-  tournamentList.append(loading)
-  try {
-    const client = await getSupabaseClient()
-    const { data: sessionData, error: sessionError } = await client.auth.getSession()
-    if (sessionError) throw sessionError
-    const [tournamentResult, trackResult, joinedResult] = await Promise.all([
-      client.from('tournaments')
-        .select('id,name,status,track_id,weather,max_players,starts_at,winner_id')
-        .order('created_at', { ascending: false })
-        .limit(40),
-      client.from('track_catalog').select('id,display_name'),
-      sessionData.session
-        ? client.from('tournament_entries').select('tournament_id').eq('player_id', sessionData.session.user.id)
-        : Promise.resolve({ data: [], error: null }),
-    ])
-    if (tournamentResult.error) throw tournamentResult.error
-    if (trackResult.error) throw trackResult.error
-    if (joinedResult.error) throw joinedResult.error
-
-    const tracks = new Map(trackResult.data.map((track) => [track.id, track.display_name]))
-    const joined = new Set((joinedResult.data || []).map((entry) => entry.tournament_id))
-    tournamentList.replaceChildren()
-    if (!tournamentResult.data.length) {
-      const empty = document.createElement('p')
-      empty.className = 'data-message'
-      empty.textContent = 'No tournament events yet. An administrator can create the first event from Race control.'
-      tournamentList.append(empty)
-      return
-    }
-
-    for (const tournament of tournamentResult.data) {
-      const card = document.createElement('article')
-      card.className = 'tournament-card'
-      const header = document.createElement('div')
-      header.className = 'tournament-card-heading'
-      const title = document.createElement('h3')
-      title.textContent = tournament.name
-      const status = document.createElement('span')
-      status.className = `tournament-status status-${tournament.status}`
-      status.textContent = tournament.status.replace('_', ' ')
-      header.append(title, status)
-      const track = document.createElement('p')
-      const selectedTrackName = tracks.get(tournament.track_id) || 'Unknown track'
-      const selectedWeatherName = WEATHER.find((weather) => weather.id === tournament.weather)?.name || 'Clear'
-      track.textContent = `${selectedTrackName} · ${selectedWeatherName}`
-      const date = document.createElement('p')
-      date.textContent = tournament.starts_at
-        ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(tournament.starts_at))
-        : 'Start time to be announced'
-      const capacity = document.createElement('p')
-      capacity.textContent = `Up to ${tournament.max_players} drivers`
-      const join = document.createElement('button')
-      join.type = 'button'
-      join.className = 'button button-primary'
-      const alreadyJoined = joined.has(tournament.id)
-      const closedByTime = tournament.starts_at && new Date(tournament.starts_at).getTime() <= Date.now()
-      join.textContent = alreadyJoined
-        ? 'Entry confirmed'
-        : closedByTime || tournament.status !== 'open'
-          ? 'Entries closed'
-          : sessionData.session
-            ? 'Join tournament'
-            : 'Sign in to enter'
-      join.disabled = alreadyJoined || Boolean(closedByTime) || tournament.status !== 'open'
-      if (!join.disabled) {
-        join.addEventListener('click', () => {
-          if (!sessionData.session) {
-            void openDriverProfile()
-            return
-          }
-          void joinTournament(tournament.id, sessionData.session.user.id)
-        })
-      }
-      card.append(header, track, date, capacity, join)
-      if (tournament.status !== 'open') {
-        const bracketButton = document.createElement('button')
-        bracketButton.type = 'button'
-        bracketButton.className = 'tournament-bracket-toggle'
-        bracketButton.textContent = 'View bracket'
-        bracketButton.setAttribute('aria-expanded', 'false')
-        const bracketDetails = document.createElement('div')
-        bracketDetails.className = 'tournament-bracket'
-        bracketDetails.hidden = true
-        bracketButton.addEventListener('click', () => {
-          const isOpening = bracketDetails.hidden
-          bracketDetails.hidden = !isOpening
-          bracketButton.setAttribute('aria-expanded', String(isOpening))
-          bracketButton.textContent = isOpening ? 'Hide bracket' : 'View bracket'
-          if (isOpening && bracketDetails.dataset.loaded !== 'true') {
-            void loadTournamentBracket(client, tournament, bracketDetails, sessionData.session?.user.id)
-          }
-        })
-        card.append(bracketButton, bracketDetails)
-      }
-      tournamentList.append(card)
-    }
-  } catch (error) {
-    console.error('Unable to load tournaments:', error)
-    tournamentList.replaceChildren()
-    showTournamentMessage('Could not load tournaments. Check Supabase configuration and row-level security.', true)
-  }
-}
-
-async function joinTournament(tournamentId, playerId) {
-  try {
-    const client = await (await import('./auth/supabaseClient.js')).getSupabaseClient()
-    const { error } = await client.from('tournament_entries').insert({
-      tournament_id: tournamentId,
-      player_id: playerId,
-    })
-    if (error) throw error
-    await loadTournaments()
-    showTournamentMessage('Tournament entry confirmed.')
-  } catch (error) {
-    console.error('Unable to join tournament:', error)
-    showTournamentMessage(error.message || 'Could not join this tournament. Check whether entries are still open.', true)
   }
 }
 
@@ -1262,7 +973,6 @@ function renderAdminOverview(overview) {
             body: { status: 'cancelled' },
           })
           await loadAdminDashboard()
-          await loadTournaments()
         } catch (error) {
           adminStatus.textContent = error.message
         }
@@ -1473,16 +1183,6 @@ garageSaveButton.addEventListener('click', () => void saveGarageSetup())
 initializeRaceSettings()
 updateGarageView()
 
-document.querySelector('.nav-link[href="#leaderboard"]').addEventListener('click', () => {
-  void loadLeaderboard()
-})
-document.querySelector('.nav-link[href="#tournaments"]').addEventListener('click', () => {
-  void loadTournaments()
-})
-document.querySelector('#refresh-tournaments').addEventListener('click', () => void loadTournaments())
-void loadTournaments()
-void loadLeaderboard()
-
 document.querySelector('.nav-link[href="#admin"]').addEventListener('click', () => void loadAdminDashboard())
 document.querySelector('#admin-tournament-form').addEventListener('submit', async (event) => {
   event.preventDefault()
@@ -1502,7 +1202,6 @@ document.querySelector('#admin-tournament-form').addEventListener('submit', asyn
     form.elements.max_players.value = '8'
     adminStatus.textContent = 'Tournament created.'
     await loadAdminDashboard()
-    await loadTournaments()
   } catch (error) {
     adminStatus.textContent = error.message
   }
@@ -1650,6 +1349,10 @@ document.querySelector('[data-close-dialog]').addEventListener('click', () => ac
 
 let installPrompt
 const installAppButton = document.querySelector('#install-app')
+const supportsWebInstall = typeof Navigator.prototype.install === 'function'
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+  installAppButton.hidden = true
+}
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault()
   installPrompt = event
@@ -1661,11 +1364,39 @@ window.addEventListener('appinstalled', () => {
   showToast('TEKU Racing Championship is installed.')
 })
 installAppButton.addEventListener('click', async () => {
-  if (!installPrompt) return
-  await installPrompt.prompt()
-  const choice = await installPrompt.userChoice
-  if (choice.outcome === 'accepted') installAppButton.hidden = true
-  installPrompt = null
+  if (supportsWebInstall) {
+    try {
+      await navigator.install()
+      installAppButton.hidden = true
+      showToast('TEKU Racing Championship installed.')
+    } catch (error) {
+      if (error.name === 'AbortError') showToast('Installation cancelled. You can try again anytime.')
+      else {
+        console.error('Unable to install the game:', error)
+        showToast('Chrome could not install the game. Try the browser menu.')
+      }
+    }
+    return
+  }
+  if (installPrompt) {
+    const prompt = installPrompt
+    installPrompt = null
+    try {
+      await prompt.prompt()
+      const choice = await prompt.userChoice
+      if (choice.outcome === 'accepted') {
+        installAppButton.hidden = true
+        showToast('TEKU Racing Championship installed.')
+      } else {
+        showToast('Installation cancelled. You can try again anytime.')
+      }
+    } catch (error) {
+      console.error('Unable to install the game:', error)
+      showToast('Chrome could not install the game. Try the browser menu.')
+    }
+    return
+  }
+  showToast('In Chrome, open the menu ⋮ and choose Install app or Add to Home screen.')
 })
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

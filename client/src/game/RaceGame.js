@@ -241,7 +241,10 @@ function makeCar(color, isPlayer = false, carSpec = CARS[0], wheelStyle = 'slick
     compact: [1, 1, 1],
     formula: [1, 1, 1],
   }[carSpec.shape] || [1, 1, 1]
-  car.scale.set(...shapeScale)
+  const sizeScale = { small: 0.84, medium: 1, large: 1.16 }[carSpec.size] || 1
+  car.scale.set(shapeScale[0] * sizeScale, shapeScale[1] * sizeScale, shapeScale[2] * sizeScale)
+  car.userData.vehicleWidth = bodyDimensions[0] * shapeScale[0] * sizeScale
+  car.userData.vehicleLength = bodyDimensions[2] * shapeScale[2] * sizeScale
   car.traverse((object) => {
     if (object.isMesh) {
       object.receiveShadow = true
@@ -324,7 +327,7 @@ export function createRaceGame({
         <span class="brand-mark" aria-hidden="true">T<span>R</span></span>
         <span class="brand-name">TEKU <b>RACING</b><small>CHAMPIONSHIP</small></span>
       </a>
-      <div class="race-track-title"><span>${track.name}</span><small>${tournamentRace ? 'OFFICIAL TOURNAMENT MATCH' : `${weather.name.toUpperCase()} · ${isOnline ? 'ONLINE RACE' : 'RACE'} · ${track.laps} LAPS`}</small></div>
+      <div class="race-track-title"><span>${track.name}</span><small>${tournamentRace ? 'OFFICIAL TOURNAMENT MATCH' : `${weather.name.toUpperCase()} · ${isOnline ? 'ONLINE RACE' : 'RACE'} · ${track.laps} ${track.laps === 1 ? 'LAP' : 'LAPS'}`}</small></div>
       <div class="race-top-actions">
         <button class="race-icon-button pause-button" type="button" aria-label="Pause race">Ⅱ</button>
         <button class="race-icon-button exit-button" type="button" aria-label="Exit race">✕</button>
@@ -474,7 +477,7 @@ export function createRaceGame({
 
   const path = makeTrackPath(track)
   const cityChallenges = []
-  const hitCityChallenges = new Set()
+  const cityChallengeHits = new WeakMap()
   const roughCourse = track.environment === 'desert' || track.environment === 'mountain'
   const roadColor = track.environment === 'desert' ? '#c9965f' : track.environment === 'mountain' ? '#9a8966' : '#343938'
   if (!roughCourse) makeRibbon(path, track.width / 2 + 5.5, 0.05, '#e8e7d8', scene)
@@ -702,6 +705,7 @@ export function createRaceGame({
     controlLoss: 0,
     performance: playerPerformance,
   }
+  cityChallengeHits.set(player, new Set())
   scene.add(playerCar)
 
   const difficultyScale = DIFFICULTIES[difficulty] || DIFFICULTIES.normal
@@ -728,6 +732,7 @@ export function createRaceGame({
     scene.add(mesh)
     return driver
   })
+  for (const car of aiCars) cityChallengeHits.set(car, new Set())
   const remoteCars = new Map()
 
   function wrappedTrackGap(firstDistance, secondDistance) {
@@ -744,7 +749,17 @@ export function createRaceGame({
     for (const car of aiCars) {
       const nearbyTraffic = vehicles.some((other) => other !== car
         && Math.abs(wrappedTrackGap(car.distance, other.distance)) < 14)
-      if (!nearbyTraffic) car.targetLane = car.homeLane
+      const upcomingObstacle = cityChallenges.find((obstacle) => {
+        const distanceAhead = obstacle.distance - car.distance
+        return distanceAhead >= 0 && distanceAhead < 38 && Math.abs(car.lane - obstacle.lane) < 7
+      })
+      if (upcomingObstacle) {
+        const passingLane = upcomingObstacle.lane > 0 ? -8 : 8
+        const laneBlocked = vehicles.some((other) => other !== car
+          && Math.abs(wrappedTrackGap(car.distance, other.distance)) < 11
+          && Math.abs(other.lane - passingLane) < minLateralGap)
+        car.targetLane = laneBlocked ? car.homeLane : passingLane
+      } else if (!nearbyTraffic) car.targetLane = car.homeLane
       car.lane = THREE.MathUtils.damp(car.lane, car.targetLane, 2.2, delta)
     }
 
@@ -776,6 +791,41 @@ export function createRaceGame({
             player.energy = Math.max(0, player.energy - 4 * delta)
             player.controlLoss = Math.min(1, player.controlLoss + delta * 1.2)
           }
+        }
+      }
+    }
+  }
+
+  function resolveCourseHazards() {
+    for (const vehicle of [player, ...aiCars]) {
+      const vehicleHits = cityChallengeHits.get(vehicle)
+      for (const [index, obstacle] of cityChallenges.entries()) {
+        const isCityBlocker = track.environment === 'city'
+        const halfLength = (vehicle.mesh.userData.vehicleLength || 4.1) / 2
+        const halfWidth = (vehicle.mesh.userData.vehicleWidth || 2.15) / 2
+        const longitudinalReach = isCityBlocker ? halfLength + 1.1 : 4
+        const lateralReach = isCityBlocker ? halfWidth + 3.5 : 4
+        if (Math.abs(vehicle.distance - obstacle.distance) > longitudinalReach
+          || Math.abs(vehicle.lane - obstacle.lane) > lateralReach) continue
+
+        if (isCityBlocker) {
+          vehicle.distance = obstacle.distance - longitudinalReach
+          vehicle.speed = 0
+          if (vehicle === player && !vehicleHits.has(index)) {
+            player.energy = Math.max(0, player.energy - 8)
+            showMessage('BLOCKED · STEER AROUND')
+          }
+        } else if (!vehicleHits.has(index)) {
+          vehicle.speed *= 0.58
+          if (vehicle === player) {
+            player.lateralSpeed += obstacle.lane > player.lane ? -5 : 5
+            showMessage('OBSTACLE HIT · SPEED LOST')
+          }
+        }
+
+        vehicleHits.add(index)
+        if (vehicle !== player && isCityBlocker) {
+          vehicle.targetLane = obstacle.lane > vehicle.lane ? -8 : 8
         }
       }
     }
@@ -963,7 +1013,7 @@ export function createRaceGame({
       const topHeight = THREE.MathUtils.clamp(view.clientWidth * 0.23, 75, 130)
       desired = topTarget.clone().add(new THREE.Vector3(0, topHeight, 0))
       camera.position.lerp(desired, 1 - Math.exp(-delta * 1.8))
-      camera.up.set(0, 0, -1)
+      camera.up.set(0, 0, 1)
       camera.lookAt(topTarget)
       return
     }
@@ -1143,12 +1193,6 @@ export function createRaceGame({
     const steeringStrength = Math.max(5, Math.min(14, Math.abs(player.speed) * 0.55)) * player.performance.handling * surfaceGrip
     player.lateralSpeed = THREE.MathUtils.damp(player.lateralSpeed, steering * steeringStrength, steeringInput ? 14 : 7, delta)
     player.lane += player.lateralSpeed * delta
-    for (const [index, obstacle] of cityChallenges.entries()) {
-      if (hitCityChallenges.has(index) || Math.abs(player.distance - obstacle.distance) > 4 || Math.abs(player.lane - obstacle.lane) > 4) continue
-      hitCityChallenges.add(index)
-      player.speed *= 0.58
-      player.lateralSpeed += obstacle.lane > player.lane ? -5 : 5
-    }
     if (Math.abs(player.lane) > track.width / 2 - 1) {
       player.lane = THREE.MathUtils.clamp(player.lane, -track.width / 2 - 3, track.width / 2 + 3)
       player.speed = Math.max(0, player.speed - 12 * delta)
@@ -1165,6 +1209,7 @@ export function createRaceGame({
     }
 
     preventTrafficOverlap(delta)
+    resolveCourseHazards()
 
     for (const pickup of pickups) {
       pickup.mesh.rotation.y += delta * 1.5

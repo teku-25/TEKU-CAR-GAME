@@ -85,11 +85,12 @@ export async function startServer() {
         }
       : undefined,
     onRaceComplete: supabase
-      ? async ({ raceId, trackId, results, tournament }) => {
+      ? async ({ raceId, trackId, laps, results, tournament }) => {
           const { error } = tournament
             ? await supabase.rpc('record_verified_tournament_race', {
                 _race_id: raceId,
                 _track_id: trackId,
+                _laps: laps,
                 _results: results,
                 _tournament_id: tournament.tournamentId,
                 _match_id: tournament.matchId,
@@ -97,6 +98,7 @@ export async function startServer() {
             : await supabase.rpc('record_verified_race', {
                 _race_id: raceId,
                 _track_id: trackId,
+                _laps: laps,
                 _results: results,
               })
           if (error) throw error

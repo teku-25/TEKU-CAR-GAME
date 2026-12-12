@@ -5,7 +5,6 @@ import { CARS, getWheelStyle, mergeCarCatalog, performanceFor } from '../../shar
 import { findTrack, findWeather, getTrack, measureTrackLength } from '../../shared/trackCatalog.mjs'
 
 const MAX_PLAYERS = 8
-const RACE_LAPS = 3
 const PICKUP_MARKERS = [0.08, 0.17, 0.26, 0.35, 0.44, 0.53, 0.62, 0.71, 0.8, 0.89]
 const DEFAULT_TRACK = getTrack('teku-grand-circuit')
 const DEFAULT_WEATHER = 'clear'
@@ -69,9 +68,18 @@ function createMember(payload, socket, carsById) {
     controls: { left: false, right: false, accelerate: false, brake: false, nitro: false },
     lastInputAt: 0,
     pickupLaps: PICKUP_MARKERS.map(() => -1),
+    cityObstacleHits: new Set(),
     finishAt: null,
     disconnectTimer: null,
   }
+}
+
+function cityObstaclesFor(track) {
+  if (track.environment !== 'city') return []
+  return Array.from({ length: 18 }, (_, index) => ({
+    distance: 95 + index * 122,
+    lane: index % 2 ? -8 : 8,
+  }))
 }
 
 function roomSummary(room) {
@@ -110,7 +118,7 @@ function raceSnapshot(room, now) {
     weather: room.weather,
     countdownEndsAt: room.countdownEndsAt,
     elapsed: room.startedAt ? Math.max(0, (now - room.startedAt) / 1000) : 0,
-    laps: RACE_LAPS,
+    laps: room.laps,
     players: ranked.map((player, index) => ({
       id: player.id,
       name: player.name,
@@ -125,7 +133,7 @@ function raceSnapshot(room, now) {
       speed: player.speed,
       energy: player.energy,
       nitro: player.nitro,
-      lap: Math.max(1, Math.min(Math.floor(player.distance / room.trackLength) + 1, RACE_LAPS)),
+      lap: Math.max(1, Math.min(Math.floor(player.distance / room.trackLength) + 1, room.laps)),
       position: index + 1,
       finishTime: finishTimes.get(player.id) ?? null,
     })),
@@ -207,6 +215,8 @@ export function attachGameServer(io, {
       trackId: track.id,
       track,
       trackLength: measureTrackLength(track),
+      laps: track.laps,
+      cityObstacles: cityObstaclesFor(track),
       weather: weather.id,
     }
     rooms.set(code, room)
@@ -331,6 +341,8 @@ export function attachGameServer(io, {
           trackId: assignment.trackId,
           track: findTrack(assignment.trackId),
           trackLength: measureTrackLength(findTrack(assignment.trackId)),
+          laps: findTrack(assignment.trackId).laps,
+          cityObstacles: cityObstaclesFor(findTrack(assignment.trackId)),
           weather: assignment.weather,
         }
         rooms.set(code, room)
@@ -403,6 +415,17 @@ export function attachGameServer(io, {
       * 24 * player.performance.handling * surfaceGrip * delta
     player.laneVelocity *= Math.max(0, 1 - delta * 3.5)
     player.lane += player.laneVelocity * delta
+    for (const [index, obstacle] of room.cityObstacles.entries()) {
+      const overlapsLength = Math.abs(player.distance - obstacle.distance) < 3.2
+      const overlapsWidth = Math.abs(player.lane - obstacle.lane) < 5.2
+      if (!overlapsLength || !overlapsWidth) continue
+      player.distance = obstacle.distance - 3.2
+      player.speed = 0
+      if (!player.cityObstacleHits.has(index)) {
+        player.cityObstacleHits.add(index)
+        player.energy = Math.max(0, player.energy - 8)
+      }
+    }
     if (Math.abs(player.lane) > room.track.width / 2 - 1) {
       player.lane = Math.max(-room.track.width / 2 - 3, Math.min(player.lane, room.track.width / 2 + 3))
       player.speed = Math.max(0, player.speed - 12 * delta)
@@ -426,7 +449,7 @@ export function attachGameServer(io, {
       }
     }
 
-    if (player.distance >= room.trackLength * RACE_LAPS) {
+    if (player.distance >= room.trackLength * room.laps) {
       player.finishAt = timestamp
     }
   }
@@ -462,7 +485,7 @@ export function attachGameServer(io, {
         distance: player.distance,
         finishTime: player.finishAt === null ? null : (player.finishAt - room.startedAt) / 1000,
         score: player.finishAt === null ? 0 : Math.max(100, 1000 - index * 100),
-        lapsCompleted: Math.min(RACE_LAPS, Math.max(0, Math.floor(player.distance / room.trackLength))),
+        lapsCompleted: Math.min(room.laps, Math.max(0, Math.floor(player.distance / room.trackLength))),
       }))
       const verifiedResults = sorted
         .filter((player) => player.userId)
@@ -471,7 +494,7 @@ export function attachGameServer(io, {
           position: room.results.find((result) => result.id === player.id).position,
           raceTimeMs: player.finishAt === null ? null : player.finishAt - room.startedAt,
           score: room.results.find((result) => result.id === player.id).score,
-          lapsCompleted: Math.min(RACE_LAPS, Math.max(0, Math.floor(player.distance / room.trackLength))),
+          lapsCompleted: Math.min(room.laps, Math.max(0, Math.floor(player.distance / room.trackLength))),
         }))
       for (const player of sorted) {
         io.to(player.socketId).emit('race:persistence', {
@@ -482,6 +505,7 @@ export function attachGameServer(io, {
         Promise.resolve(onRaceComplete({
           raceId: room.raceId,
           trackId: room.trackId,
+          laps: room.laps,
           results: verifiedResults,
           tournament: room.tournament,
         })).then(() => {

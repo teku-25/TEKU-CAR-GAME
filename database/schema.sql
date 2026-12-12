@@ -720,9 +720,13 @@ select
 from auth.users
 on conflict (id) do nothing;
 
+drop function if exists public.record_verified_tournament_race(uuid, text, jsonb, uuid, uuid);
+drop function if exists public.record_verified_race(uuid, text, jsonb);
+
 create or replace function public.record_verified_race(
   _race_id uuid,
   _track_id text,
+  _laps smallint,
   _results jsonb
 )
 returns void
@@ -740,6 +744,9 @@ begin
   if not exists (select 1 from public.track_catalog where id = _track_id) then
     raise exception 'Unknown race track.';
   end if;
+  if _laps not between 1 and 20 then
+    raise exception 'Invalid race lap count.';
+  end if;
   if jsonb_typeof(_results) is distinct from 'array' then
     raise exception 'Invalid verified race data.';
   end if;
@@ -748,7 +755,7 @@ begin
   end if;
 
   insert into public.race_sessions (id, track_id, laps)
-  values (_race_id, _track_id, 3);
+  values (_race_id, _track_id, _laps);
 
   for race_entry in
     select * from jsonb_to_recordset(_results) as result(
@@ -762,13 +769,13 @@ begin
     if race_entry."playerId" is null
       or race_entry.position not between 1 and 8
       or race_entry."raceTimeMs" < 0
-      or race_entry."lapsCompleted" not between 0 and 3
+      or race_entry."lapsCompleted" not between 0 and _laps
     then
       raise exception 'Invalid verified race entry.';
     end if;
 
     expected_score := case
-      when race_entry."lapsCompleted" < 3 then 0
+      when race_entry."lapsCompleted" < _laps then 0
       else greatest(100, 1000 - ((race_entry.position - 1) * 100))
     end;
     if race_entry.score <> expected_score then
@@ -788,8 +795,8 @@ begin
 
     update public.profiles
     set points = points + expected_score,
-        wins = wins + case when race_entry.position = 1 and race_entry."lapsCompleted" = 3 then 1 else 0 end,
-        losses = losses + case when race_entry.position <> 1 or race_entry."lapsCompleted" < 3 then 1 else 0 end,
+        wins = wins + case when race_entry.position = 1 and race_entry."lapsCompleted" = _laps then 1 else 0 end,
+        losses = losses + case when race_entry.position <> 1 or race_entry."lapsCompleted" < _laps then 1 else 0 end,
         rank = case
           when points + expected_score >= 10000 then 'Legend'
           when points + expected_score >= 5000 then 'Champion'
@@ -802,12 +809,13 @@ begin
 end;
 $$;
 
-revoke all on function public.record_verified_race(uuid, text, jsonb) from public, anon, authenticated;
-grant execute on function public.record_verified_race(uuid, text, jsonb) to service_role;
+revoke all on function public.record_verified_race(uuid, text, smallint, jsonb) from public, anon, authenticated;
+grant execute on function public.record_verified_race(uuid, text, smallint, jsonb) to service_role;
 
 create or replace function public.record_verified_tournament_race(
   _race_id uuid,
   _track_id text,
+  _laps smallint,
   _results jsonb,
   _tournament_id uuid,
   _match_id uuid
@@ -882,13 +890,13 @@ begin
     raise exception 'The tournament race has no verified winner.';
   end if;
 
-  perform public.record_verified_race(_race_id, _track_id, _results);
+  perform public.record_verified_race(_race_id, _track_id, _laps, _results);
   perform public.record_tournament_match_winner(_tournament_id, _match_id, winner_id);
 end;
 $$;
 
-revoke all on function public.record_verified_tournament_race(uuid, text, jsonb, uuid, uuid) from public, anon, authenticated;
-grant execute on function public.record_verified_tournament_race(uuid, text, jsonb, uuid, uuid) to service_role;
+revoke all on function public.record_verified_tournament_race(uuid, text, smallint, jsonb, uuid, uuid) from public, anon, authenticated;
+grant execute on function public.record_verified_tournament_race(uuid, text, smallint, jsonb, uuid, uuid) to service_role;
 
 create or replace view public.global_leaderboard
 with (security_invoker = true)
