@@ -2655,6 +2655,52 @@ a:focus-visible {
   }
 }
 
+@media (max-width: 720px) and (orientation: portrait) {
+  .race-topbar {
+    height: 72px;
+    align-items: flex-start;
+    padding-top: 8px;
+  }
+
+  .race-track-title {
+    position: absolute;
+    top: 51px;
+    left: 50%;
+    display: flex;
+    width: max-content;
+    max-width: 62vw;
+    gap: 3px;
+    transform: translateX(-50%);
+    font-size: 9px;
+  }
+
+  .race-track-title small {
+    font-size: 5px;
+    letter-spacing: 1px;
+  }
+
+  .race-hud-top {
+    top: 82px;
+  }
+
+  .race-map-wrap {
+    top: 155px;
+    right: 10px;
+  }
+
+  .race-camera-controls {
+    top: 229px;
+  }
+
+  .race-bottom-hud {
+    bottom: 91px;
+  }
+
+  .touch-controls {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
 .tournament-section,
 .admin-section {
   padding-top: 76px;
