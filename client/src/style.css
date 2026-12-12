@@ -1046,6 +1046,7 @@ a:focus-visible {
 
 .roadmap-section {
   display: grid;
+  width: min(100% - 48px, 1720px);
   grid-template-columns: 0.8fr 1.2fr;
   gap: 10%;
   padding-top: 120px;

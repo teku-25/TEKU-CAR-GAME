@@ -356,6 +356,7 @@ const garageWheelSelect = document.querySelector('#wheel-style')
 const garageEngineInput = document.querySelector('#engine-level')
 const garageHandlingInput = document.querySelector('#handling-setting')
 const garageStatus = document.querySelector('#garage-status')
+const garageSaveButton = document.querySelector('#save-garage')
 const tournamentList = document.querySelector('#tournament-list')
 const adminNavLink = document.querySelector('#admin-nav-link')
 const adminSection = document.querySelector('#admin')
@@ -499,7 +500,9 @@ function storeGarageLocally() {
 }
 
 async function saveGarageSetup() {
+  garageSaveButton.disabled = true
   storeGarageLocally()
+  garageStatus.textContent = 'Saving garage setup…'
   try {
     const { getSupabaseClient, isSupabaseConfigured } = await import('./auth/supabaseClient.js')
     if (!isSupabaseConfigured()) {
@@ -513,18 +516,21 @@ async function saveGarageSetup() {
       garageStatus.textContent = 'Garage saved on this device. Sign in to sync it to your profile.'
       return
     }
-    const { error } = await supabaseClient.from('profiles').update({
+    const { data: savedProfile, error } = await supabaseClient.from('profiles').update({
       selected_car: selectedCar.value.id,
       paint_color: selectedPaint.value,
       wheel_style: selectedWheel.value.id,
       engine_level: engineLevel.value,
       handling_setting: handlingSetting.value,
-    }).eq('id', data.session.user.id)
+    }).eq('id', data.session.user.id).select('id').maybeSingle()
     if (error) throw error
+    if (!savedProfile) throw new Error('No matching driver profile was updated.')
     garageStatus.textContent = 'Garage setup saved to your online profile.'
   } catch (error) {
     console.error('Unable to save garage setup:', error)
     garageStatus.textContent = 'Saved locally, but could not sync. Check Supabase settings and row-level security.'
+  } finally {
+    garageSaveButton.disabled = false
   }
 }
 
@@ -1463,7 +1469,7 @@ garageHandlingInput.addEventListener('input', () => {
   updateGarageView()
   garageStatus.textContent = 'Handling setup updated. Save to sync your setup to your signed-in profile.'
 })
-document.querySelector('#save-garage').addEventListener('click', () => void saveGarageSetup())
+garageSaveButton.addEventListener('click', () => void saveGarageSetup())
 initializeRaceSettings()
 updateGarageView()
 
